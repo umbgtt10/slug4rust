@@ -12,6 +12,7 @@ use crate::scopes::trampolines::Trampolines;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunFailure {
     DotInName { scope: ScopeKey },
+    ScopeMoved { scope: ScopeKey },
     ScopeReopened { scope: ScopeKey },
     TooManyScopes { scope: ScopeKey },
 }
@@ -22,6 +23,10 @@ impl fmt::Display for RunFailure {
             Self::DotInName { scope } => write!(
                 formatter,
                 "scope `{scope}` names a `.`, which a figure's path cannot hold"
+            ),
+            Self::ScopeMoved { scope } => write!(
+                formatter,
+                "scope `{scope}` is opened inside another scope than it first was, so its own count cannot be taken from its parent's"
             ),
             Self::ScopeReopened { scope } => write!(
                 formatter,

@@ -2,42 +2,41 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::report::scope_map::ScopeMap;
 use slug4rust::report::scope_map_json::ScopeMapJson;
-use slug4rust::run::run_failure::RunFailure;
-use slug4rust::scopes::scope_key::ScopeKey;
 
 #[test]
 fn write_of_maps_lists_each_profile_its_failure_and_its_slots() {
     // Arrange
     let maps = [
         ScopeMap {
-            profile: "nested",
+            profile: String::from("nested"),
             seed: 2026,
             failure: None,
             scopes: vec![
-                ScopeKey {
-                    name: "outer",
+                MappedScope {
+                    name: String::from("outer"),
                     number: None,
+                    parent: None,
                 },
-                ScopeKey {
-                    name: "inner",
+                MappedScope {
+                    name: String::from("inner"),
                     number: Some(1),
+                    parent: Some(0),
                 },
             ],
         },
         ScopeMap {
-            profile: "reopened",
+            profile: String::from("reopened"),
             seed: 1,
-            failure: Some(RunFailure::ScopeReopened {
-                scope: ScopeKey {
-                    name: "outer",
-                    number: None,
-                },
-            }),
-            scopes: vec![ScopeKey {
-                name: "outer",
+            failure: Some(String::from(
+                "scope `outer` is opened inside itself, which Callgrind would count twice",
+            )),
+            scopes: vec![MappedScope {
+                name: String::from("outer"),
                 number: None,
+                parent: None,
             }],
         },
     ];
@@ -48,7 +47,7 @@ fn write_of_maps_lists_each_profile_its_failure_and_its_slots() {
     // Assert
     assert_eq!(
         text,
-        "{\n  \"version\": 1,\n  \"profiles\": [\n    {\n      \"profile\": \"nested\",\n      \"seed\": 2026,\n      \"failure\": null,\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"outer\",\n          \"number\": null\n        },\n        {\n          \"slot\": 1,\n          \"name\": \"inner\",\n          \"number\": 1\n        }\n      ]\n    },\n    {\n      \"profile\": \"reopened\",\n      \"seed\": 1,\n      \"failure\": \"scope `outer` is opened inside itself, which Callgrind would count twice\",\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"outer\",\n          \"number\": null\n        }\n      ]\n    }\n  ]\n}\n"
+        "{\n  \"version\": 1,\n  \"profiles\": [\n    {\n      \"profile\": \"nested\",\n      \"seed\": 2026,\n      \"failure\": null,\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"outer\",\n          \"number\": null,\n          \"parent\": null\n        },\n        {\n          \"slot\": 1,\n          \"name\": \"inner\",\n          \"number\": 1,\n          \"parent\": 0\n        }\n      ]\n    },\n    {\n      \"profile\": \"reopened\",\n      \"seed\": 1,\n      \"failure\": \"scope `outer` is opened inside itself, which Callgrind would count twice\",\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"outer\",\n          \"number\": null,\n          \"parent\": null\n        }\n      ]\n    }\n  ]\n}\n"
     );
 }
 

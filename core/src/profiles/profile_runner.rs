@@ -2,6 +2,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use alloc::string::String;
+use alloc::string::ToString;
+
 use crate::profiles::profile::Profile;
 use crate::report::scope_map::ScopeMap;
 use crate::run::run::Run;
@@ -17,10 +20,10 @@ impl ProfileRunner {
         let run = Run::new(profile.name, profile.seed);
         Trampolines::profile(&|| (profile.body)(&run));
         ScopeMap {
-            profile: profile.name,
+            profile: String::from(profile.name),
             seed: profile.seed,
-            failure: run.failure(),
-            scopes: run.scopes(),
+            failure: run.failure().map(|failure| failure.to_string()),
+            scopes: run.mapped(),
         }
     }
 }

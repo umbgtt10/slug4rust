@@ -120,7 +120,7 @@ fn run_with_a_profile_named_runs_only_it_and_exits_0() {
     assert_eq!(code, ExitCode::SUCCESS);
     assert_eq!(
         sink.written()[0].1,
-        "{\n  \"version\": 1,\n  \"profiles\": [\n    {\n      \"profile\": \"scoped\",\n      \"seed\": 2026,\n      \"failure\": null,\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"node\",\n          \"number\": 1\n        }\n      ]\n    }\n  ]\n}\n"
+        "{\n  \"version\": 1,\n  \"profiles\": [\n    {\n      \"profile\": \"scoped\",\n      \"seed\": 2026,\n      \"failure\": null,\n      \"scopes\": [\n        {\n          \"slot\": 0,\n          \"name\": \"node\",\n          \"number\": 1,\n          \"parent\": null\n        }\n      ]\n    }\n  ]\n}\n"
     );
 }
 

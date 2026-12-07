@@ -11,6 +11,7 @@
 
 extern crate alloc;
 
+pub mod callgrind;
 pub mod profiles;
 pub mod report;
 pub mod run;

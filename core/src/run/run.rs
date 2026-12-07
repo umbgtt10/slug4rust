@@ -2,10 +2,12 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::cell::Cell;
 use core::cell::RefCell;
 
+use crate::report::mapped_scope::MappedScope;
 use crate::run::run_failure::RunFailure;
 use crate::scopes::scope_key::ScopeKey;
 use crate::scopes::scope_table::ScopeTable;
@@ -13,13 +15,16 @@ use crate::scopes::trampolines::Trampolines;
 
 // A profile's run: its name and seed, and the scopes it opens, each body run
 // in its scope's trampoline. A scope that cannot be counted -- reopened inside
-// itself, named with a `.`, past the table -- still runs its body, so the
-// profile completes; the run keeps the first such failure for the report.
+// itself, named with a `.`, past the table, or inside another scope than it
+// first was -- still runs its body, so the profile completes; the run keeps
+// the first such failure for the report. Each scope keeps the parent it was
+// first opened inside, so its own count is its count less its children's.
 pub struct Run {
     profile: &'static str,
     seed: u64,
     table: RefCell<ScopeTable>,
     open: RefCell<Vec<usize>>,
+    parents: RefCell<Vec<Option<usize>>>,
     failure: Cell<Option<RunFailure>>,
 }
 
@@ -31,6 +36,7 @@ impl Run {
             seed,
             table: RefCell::new(ScopeTable::new()),
             open: RefCell::new(Vec::new()),
+            parents: RefCell::new(Vec::new()),
             failure: Cell::new(None),
         }
     }
@@ -38,6 +44,23 @@ impl Run {
     #[must_use]
     pub const fn failure(&self) -> Option<RunFailure> {
         self.failure.get()
+    }
+
+    // Each scope by slot, with the slot of the scope it is opened inside.
+    #[must_use]
+    pub fn mapped(&self) -> Vec<MappedScope> {
+        let parents = self.parents.borrow();
+        self.table
+            .borrow()
+            .keys()
+            .iter()
+            .zip(parents.iter())
+            .map(|(key, parent)| MappedScope {
+                name: String::from(key.name),
+                number: key.number,
+                parent: *parent,
+            })
+            .collect()
     }
 
     #[must_use]
@@ -90,6 +113,13 @@ impl Run {
         let mut open = self.open.borrow_mut();
         if open.contains(&slot) {
             return Err(RunFailure::ScopeReopened { scope: key });
+        }
+        let parent = open.last().copied();
+        let mut parents = self.parents.borrow_mut();
+        match parents.get(slot) {
+            None => parents.push(parent),
+            Some(first) if *first != parent => return Err(RunFailure::ScopeMoved { scope: key }),
+            Some(_) => {}
         }
         open.push(slot);
         Ok(slot)
