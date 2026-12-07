@@ -24,6 +24,8 @@ use std::env::args;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use xtask::gates::own_budget_gate::OwnBudgetGate;
+use xtask::gates::process_machine::ProcessMachine;
 
 const BOARD_PACKAGE: &str = "slug4rust-board";
 const CLI_PACKAGE: &str = "cargo-slug4rust";
@@ -64,6 +66,7 @@ const DRY_EXCLUDES: [&[&str]; 7] = [
 const DRY_BASELINE: &str = "dry4rust-baseline.json";
 const DRY_MIN_NODES: &str = "25";
 const DENY_FETCH_ATTEMPTS: usize = 3;
+const FIXTURE: &str = "fixture";
 
 // Reading the real process argv and wiring the concrete runner are the two
 // things no test can reach, so they are all this binary does.
@@ -195,11 +198,32 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    // Last: its advisories change without the code changing (see DenyGate).
+    // Behind every gate that reads the code, and ahead only of the own budget:
+    // its advisories change without the code changing (see DenyGate).
     let deny = DenyGate::new(&runner, manifest_path, DENY_FETCH_ATTEMPTS);
 
+    // Last, as it builds the subcommand and the fixture in release and counts
+    // the fixture under Valgrind: this checkout's subcommand holds the fixture
+    // to the fixture's own budget -- on Linux, outside CI, where the budget's
+    // Valgrind and CPU class are the machine's; elsewhere left out, by name.
+    let machine = ProcessMachine;
+    let own_budget = OwnBudgetGate::new(
+        &runner,
+        &machine,
+        workspace_manifest_path(),
+        root.join(FIXTURE).to_string_lossy().into_owned(),
+    );
+
     let gates: Vec<&dyn Gate> = vec![
-        &boundary, &stern, &shear, &dry, &crap, &twin, &iceberg, &deny,
+        &boundary,
+        &stern,
+        &shear,
+        &dry,
+        &crap,
+        &twin,
+        &iceberg,
+        &deny,
+        &own_budget,
     ];
 
     finished(Stage::new(gates).run(), "slug4rust Stage 2 passed!")

@@ -1,0 +1,54 @@
+{
+  "slug4rust": "budget",
+  "version": 1,
+  "targets": {
+    "x86_64-unknown-linux-gnu": {
+      "amd64-cx16-lzcnt-rdtscp-sse3-ssse3-avx-avx2-bmi-f16c-rdrand-rdseed-fma": {
+        "empty": {
+          "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "valgrind": "valgrind-3.26.0",
+          "figures": {
+            "instructions": 5,
+            "scopes.(outside scopes).instructions": 5
+          }
+        },
+        "loop": {
+          "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "valgrind": "valgrind-3.26.0",
+          "figures": {
+            "instructions": 5810,
+            "scopes.(outside scopes).instructions": 783,
+            "scopes.work.instructions": 5027,
+            "scopes.work.own_instructions": 5027
+          }
+        },
+        "nested": {
+          "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "valgrind": "valgrind-3.26.0",
+          "figures": {
+            "instructions": 8592,
+            "scopes.(outside scopes).instructions": 785,
+            "scopes.inner.instructions": 2527,
+            "scopes.inner.own_instructions": 2527,
+            "scopes.outer.instructions": 7807,
+            "scopes.outer.own_instructions": 5280
+          }
+        },
+        "numbered": {
+          "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "valgrind": "valgrind-3.26.0",
+          "figures": {
+            "instructions": 4383,
+            "scopes.(outside scopes).instructions": 1299,
+            "scopes.node 1.instructions": 528,
+            "scopes.node 1.own_instructions": 528,
+            "scopes.node 2.instructions": 1028,
+            "scopes.node 2.own_instructions": 1028,
+            "scopes.node 3.instructions": 1528,
+            "scopes.node 3.own_instructions": 1528
+          }
+        }
+      }
+    }
+  }
+}
