@@ -17,6 +17,12 @@ autotests = false
 name = "slug4rust_host"
 path = "src/lib.rs"
 
+[dependencies]
+slug4rust-core = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [[test]]
 name = "all_tests"
 path = "tests/all_tests.rs"

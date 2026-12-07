@@ -1,0 +1,112 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+use alloc::vec::Vec;
+use core::cell::Cell;
+use core::cell::RefCell;
+
+use crate::run::run_failure::RunFailure;
+use crate::scopes::scope_key::ScopeKey;
+use crate::scopes::scope_table::ScopeTable;
+use crate::scopes::trampolines::Trampolines;
+
+// A profile's run: its name and seed, and the scopes it opens, each body run
+// in its scope's trampoline. A scope that cannot be counted -- reopened inside
+// itself, named with a `.`, past the table -- still runs its body, so the
+// profile completes; the run keeps the first such failure for the report.
+pub struct Run {
+    profile: &'static str,
+    seed: u64,
+    table: RefCell<ScopeTable>,
+    open: RefCell<Vec<usize>>,
+    failure: Cell<Option<RunFailure>>,
+}
+
+impl Run {
+    #[must_use]
+    pub const fn new(profile: &'static str, seed: u64) -> Self {
+        Self {
+            profile,
+            seed,
+            table: RefCell::new(ScopeTable::new()),
+            open: RefCell::new(Vec::new()),
+            failure: Cell::new(None),
+        }
+    }
+
+    #[must_use]
+    pub const fn failure(&self) -> Option<RunFailure> {
+        self.failure.get()
+    }
+
+    #[must_use]
+    pub const fn profile(&self) -> &'static str {
+        self.profile
+    }
+
+    pub fn scope<R>(&self, name: &'static str, body: impl FnOnce() -> R) -> R {
+        self.within(ScopeKey { name, number: None }, body)
+    }
+
+    pub fn scope_numbered<R>(
+        &self,
+        name: &'static str,
+        number: u32,
+        body: impl FnOnce() -> R,
+    ) -> R {
+        self.within(
+            ScopeKey {
+                name,
+                number: Some(number),
+            },
+            body,
+        )
+    }
+
+    #[must_use]
+    pub fn scopes(&self) -> Vec<ScopeKey> {
+        self.table.borrow().keys().to_vec()
+    }
+
+    #[must_use]
+    pub const fn seed(&self) -> u64 {
+        self.seed
+    }
+
+    fn failed(&self, failure: RunFailure) {
+        if self.failure.get().is_none() {
+            self.failure.set(Some(failure));
+        }
+    }
+
+    // The slot the scope runs in, now open; or the failure that keeps it from
+    // being counted.
+    fn opened(&self, key: ScopeKey) -> Result<usize, RunFailure> {
+        if key.name.contains('.') {
+            return Err(RunFailure::DotInName { scope: key });
+        }
+        let slot = self.table.borrow_mut().slot(key)?;
+        let mut open = self.open.borrow_mut();
+        if open.contains(&slot) {
+            return Err(RunFailure::ScopeReopened { scope: key });
+        }
+        open.push(slot);
+        Ok(slot)
+    }
+
+    fn within<R>(&self, key: ScopeKey, body: impl FnOnce() -> R) -> R {
+        let slot = match self.opened(key) {
+            Ok(slot) => slot,
+            Err(failure) => {
+                self.failed(failure);
+                return body();
+            }
+        };
+        let pending = Cell::new(Some(body));
+        let value = Cell::new(None);
+        Trampolines::scope(slot, &|| value.set(pending.take().map(|run| run())));
+        self.open.borrow_mut().pop();
+        value.into_inner().expect("a trampoline runs its body")
+    }
+}

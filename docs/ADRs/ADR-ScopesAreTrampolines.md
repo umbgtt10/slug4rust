@@ -47,4 +47,5 @@ loop's, its nested trampoline's and its own call and return.
 
 A harness that opens scopes with `entering` and `leaving` hooks gains a closure form. A run has as many scopes as the
 table has trampolines; one more is refused, named. The trampolines cost a call and a return a scope opening, counted in
-the scope's figure and the same on every run.
+the scope's figure and the same on every run -- and a `black_box` of the trampoline's own slot, without which the
+compiler merges the 256 identical functions into one (found in slice 1, under Callgrind: every scope counted as slot 0).
