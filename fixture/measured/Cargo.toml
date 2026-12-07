@@ -1,0 +1,14 @@
+[package]
+name = "measured"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+autotests = false
+
+# The profile target: a test with no harness, whose main runs the profile
+# SLUG4RUST_PROFILE names and writes its scope map to SLUG4RUST_REPORT.
+[[test]]
+name = "slug"
+path = "tests/slug.rs"
+harness = false

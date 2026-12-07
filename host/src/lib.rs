@@ -5,4 +5,4 @@
 //! The host's side of `cargo-slug4rust`. In development: this release
 //! reserves the name and carries no API yet.
 
-#![deny(unsafe_code)]
+#![forbid(unsafe_code)]

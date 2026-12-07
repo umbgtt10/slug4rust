@@ -10,3 +10,29 @@ authors.workspace = true
 readme = "../README.md"
 keywords = ["cargo-subcommand", "performance", "instructions", "budget", "ci"]
 categories = ["development-tools::cargo-plugins", "development-tools::profiling"]
+
+autotests = false
+
+[[bin]]
+name = "cargo-slug4rust"
+path = "src/main.rs"
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"
+
+# No `unsafe` in any target, tests included: the trampolines need none.
+[lints.rust]
+unsafe_code = "forbid"
+
+# The family's configuration: pedantic and nursery at warn, which stage 1's
+# -D warnings turns into errors.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+doc_markdown = "allow"
+too_long_first_doc_paragraph = "allow"
+module_name_repetitions = "allow"
+module_inception = "allow"
