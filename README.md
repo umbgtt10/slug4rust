@@ -90,8 +90,12 @@ cargo slug4rust record [--package P] [--profile NAME] [--budget PATH]
   own.
 
 The package is the one with a test target named `slug`, or the one `--package`
-names. The profile target is built with Rust's v0 symbol mangling into
-`target/slug4rust/build`, so its flags never invalidate the project's own build.
+names. The profile target is built in release with the project's own flags --
+its configuration's `rustflags`, or the `RUSTFLAGS` its shell exports -- into
+`target/slug4rust/build`, so the profile build never invalidates the project's
+own. Its symbols must be in Rust's v0 mangling, rustc's default; on a toolchain
+whose default is still the legacy one, add `-C symbol-mangling-version=v0` to
+the project's rustflags.
 
 | exit code | means |
 |---|---|

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.2] - 2026-12-07
+
+A fix to the subcommand: the API, the figures, the budget file and the exit
+codes are as in 0.1.1, and no figure moves. `slug4rust-core` changes one
+message; `slug4rust-host` only its version. `slug4rust-board` is still not
+published, its name reserved at 0.0.1.
+
+### Fixed
+
+- The profile build keeps the project's own flags. It set `RUSTFLAGS` to
+  `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, and cargo takes
+  a build's flags from one source alone, so every `rustflags` of the project's
+  configuration was dropped -- a portable backend's `--cfg` among them, the
+  one way to count alike on two CPU classes. Both flags were rustc's defaults
+  already; the build now sets none, and figures do not move. A profile target
+  without v0 symbols fails the join with a message naming the flag to add.
+
 ## [0.1.1] - 2026-12-07
 
 A fix to the subcommand: the API, the figures' paths, the budget file and
@@ -70,6 +87,7 @@ recorded as one, from `cargo slug4rust`. Microcontrollers come later:
 - The names reserved: `cargo-slug4rust`, `slug4rust-core`, `slug4rust-host`
   and `slug4rust-board`.
 
+[0.1.2]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.2
 [0.1.1]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.1
 [0.1.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.0
 [0.0.1]: https://crates.io/crates/cargo-slug4rust/0.0.1

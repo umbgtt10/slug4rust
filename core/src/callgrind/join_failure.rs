@@ -23,7 +23,7 @@ impl fmt::Display for JoinFailure {
             ),
             Self::ProfileNotCounted => write!(
                 formatter,
-                "Callgrind's output holds no profile trampoline: the profile did not run, or the target was not built with v0 symbols"
+                "Callgrind's output holds no profile trampoline: the profile did not run, or its symbols are not in Rust's v0 mangling -- add `-C symbol-mangling-version=v0` to the project's rustflags"
             ),
             Self::ScopeNotCounted { scope } => write!(
                 formatter,

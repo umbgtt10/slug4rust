@@ -53,8 +53,8 @@ Callgrind's files) and `Clock`-free by design. `report` / `check` / `record`:
 2. `valgrind --version` first (`ValgrindVersion`), then `rustc -vV` in the workspace (`ToolchainReader`): the triple
    and the version line.
 3. `cargo build --release --package P --test slug --target-dir <target>/slug4rust/build
-   --message-format=json-render-diagnostics`, `RUSTFLAGS` `-C symbol-mangling-version=v0 -C force-frame-pointers=no`
-   (`ProfileBuilder`): the `slug` executable's path from the compiler-artifact message.
+   --message-format=json-render-diagnostics`, with the project's own flags and its symbols kept (`ProfileBuilder`): the
+   `slug` executable's path from the compiler-artifact message.
 4. The executable run once natively (`ProfileLister`): the profiles' names from its scope maps, and a failed run found
    in seconds.
 5. Per profile (`ProfileCounter`): `valgrind -v --log-file=<log> --tool=callgrind --demangle=no --dump-instr=no
