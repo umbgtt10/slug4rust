@@ -1,0 +1,135 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+use slug4rust::run::run::Run;
+use slug4rust::run::run_failure::RunFailure;
+use slug4rust::scopes::scope_key::ScopeKey;
+
+#[test]
+fn profile_and_seed_are_the_run_s() {
+    // Arrange & Act
+    let run = Run::new("loop", 2026);
+
+    // Assert
+    assert_eq!((run.profile(), run.seed()), ("loop", 2026));
+}
+
+#[test]
+fn scope_after_a_failure_keeps_the_first_failure() {
+    // Arrange
+    let run = Run::new("failing", 1);
+    run.scope("a.b", || ());
+
+    // Act
+    run.scope("outer", || run.scope("outer", || ()));
+
+    // Assert
+    assert_eq!(
+        run.failure(),
+        Some(RunFailure::DotInName {
+            scope: ScopeKey {
+                name: "a.b",
+                number: None
+            }
+        })
+    );
+}
+
+#[test]
+fn scope_gives_back_what_its_body_returns() {
+    // Arrange
+    let run = Run::new("loop", 2026);
+
+    // Act
+    let value = run.scope("outer", || 41 + 1);
+
+    // Assert
+    assert_eq!(value, 42);
+    assert_eq!(run.failure(), None);
+}
+
+#[test]
+fn scope_inside_another_runs_both_and_keeps_each() {
+    // Arrange
+    let run = Run::new("nested", 7);
+
+    // Act
+    let value = run.scope("outer", || run.scope_numbered("inner", 2, || "both ran"));
+
+    // Assert
+    assert_eq!(value, "both ran");
+    assert_eq!(
+        run.scopes(),
+        [
+            ScopeKey {
+                name: "outer",
+                number: None
+            },
+            ScopeKey {
+                name: "inner",
+                number: Some(2)
+            }
+        ]
+    );
+    assert_eq!(run.failure(), None);
+}
+
+#[test]
+fn scope_naming_a_dot_runs_its_body_and_fails_the_run() {
+    // Arrange
+    let run = Run::new("dotted", 1);
+
+    // Act
+    let value = run.scope("a.b", || 3);
+
+    // Assert
+    assert_eq!(value, 3);
+    assert_eq!(
+        run.failure(),
+        Some(RunFailure::DotInName {
+            scope: ScopeKey {
+                name: "a.b",
+                number: None
+            }
+        })
+    );
+    assert_eq!(run.scopes(), Vec::new());
+}
+
+#[test]
+fn scope_opened_again_after_closing_is_the_same_scope() {
+    // Arrange
+    let run = Run::new("numbered", 1);
+
+    // Act
+    let total = run.scope_numbered("node", 1, || 1) + run.scope_numbered("node", 1, || 2);
+
+    // Assert
+    assert_eq!(total, 3);
+    assert_eq!(run.scopes().len(), 1);
+    assert_eq!(run.failure(), None);
+}
+
+#[test]
+fn scope_opened_inside_itself_runs_its_body_and_fails_the_run_once() {
+    // Arrange
+    let run = Run::new("reopened", 1);
+
+    // Act
+    let value = run.scope_numbered("node", 1, || {
+        run.scope_numbered("node", 1, || run.scope_numbered("node", 1, || 5))
+    });
+
+    // Assert
+    assert_eq!(value, 5);
+    assert_eq!(
+        run.failure(),
+        Some(RunFailure::ScopeReopened {
+            scope: ScopeKey {
+                name: "node",
+                number: Some(1)
+            }
+        })
+    );
+}

@@ -5,3 +5,18 @@ version = 4
 [[package]]
 name = "measured"
 version = "0.1.0"
+dependencies = [
+ "slug4rust-core",
+ "slug4rust-host",
+]
+
+[[package]]
+name = "slug4rust-core"
+version = "0.0.1"
+
+[[package]]
+name = "slug4rust-host"
+version = "0.0.1"
+dependencies = [
+ "slug4rust-core",
+]

@@ -96,6 +96,12 @@ around a loop of known length, run twice under Callgrind: 331,521 instructions b
 Callgrind's file as a function's own cost plus its calls' inclusive costs, exactly what the loops executed and the
 trampolines' calls and returns.
 
+**No two trampolines compile alike.** Slice 1 found, under Callgrind, that 256 trampolines with one body -- call it,
+return -- are merged by the compiler into one function: every scope counted as slot 0, and a nested scope as slot 0
+recursing. Each trampoline therefore ends by passing its slot to `black_box`, a constant no other trampoline has; a
+few instructions a call, the same on every run, counted in the scope. The fixture's `numbered` profile -- three scopes
+of one name -- is the validation that would catch a merge again.
+
 **A scope is not opened inside itself**: Callgrind's inclusive cost of a function that recurses counts the nested calls
 twice. A run refuses to open a scope that is already open, naming it.
 

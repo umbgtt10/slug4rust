@@ -6,6 +6,10 @@ publish = false
 
 autotests = false
 
+[dependencies]
+slug4rust-core = { path = "../../core" }
+slug4rust-host = { path = "../../host" }
+
 # The profile target: a test with no harness, whose main runs the profile
 # SLUG4RUST_PROFILE names and writes its scope map to SLUG4RUST_REPORT.
 [[test]]
