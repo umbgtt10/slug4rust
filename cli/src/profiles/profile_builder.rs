@@ -1,0 +1,85 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+use serde_json::Value;
+use serde_json::from_str;
+
+use crate::ports::command_runner::CommandRunner;
+use crate::ports::invocation::Invocation;
+use crate::profiles::profile_target::ProfileTarget;
+use crate::profiles::work_paths::WorkPaths;
+use crate::unable::Unable;
+
+const FLAGS: &str = "-C symbol-mangling-version=v0 -C force-frame-pointers=no";
+const TARGET: &str = "slug";
+
+// Builds a project's profile target as the design has it -- released, its
+// symbols in Rust's v0 mangling, which carries each trampoline's slot, and not
+// stripped -- into a target directory of its own, and finds the `slug`
+// executable in cargo's messages: cargo, not a guess, says where it is.
+pub struct ProfileBuilder<'a> {
+    runner: &'a dyn CommandRunner,
+}
+
+impl<'a> ProfileBuilder<'a> {
+    #[must_use]
+    pub fn new(runner: &'a dyn CommandRunner) -> Self {
+        Self { runner }
+    }
+
+    pub fn build(&self, target: &ProfileTarget, paths: &WorkPaths) -> Result<String, Unable> {
+        let output = self.runner.run(&Invocation {
+            program: String::from("cargo"),
+            arguments: [
+                "build",
+                "--release",
+                "--package",
+                &target.package,
+                "--test",
+                TARGET,
+                "--target-dir",
+                &paths.build(),
+                "--message-format=json-render-diagnostics",
+            ]
+            .map(String::from)
+            .to_vec(),
+            directory: Some(target.workspace_root.clone()),
+            environment: vec![
+                (String::from("RUSTFLAGS"), String::from(FLAGS)),
+                (
+                    String::from("CARGO_PROFILE_RELEASE_STRIP"),
+                    String::from("none"),
+                ),
+            ],
+            shows_errors: true,
+        })?;
+        if output.code != Some(0) {
+            return Err(Unable::Failed {
+                command: format!(
+                    "cargo build --release --package {} --test {TARGET}",
+                    target.package
+                ),
+                code: output.code,
+            });
+        }
+        output
+            .stdout
+            .lines()
+            .filter_map(|line| from_str::<Value>(line).ok())
+            .find_map(|message| Self::executable(&message))
+            .ok_or_else(|| Unable::NoProfileExecutable(target.package.clone()))
+    }
+
+    // The executable a message names, if it is the `slug` test's artifact.
+    fn executable(message: &Value) -> Option<String> {
+        let built = message["reason"] == "compiler-artifact"
+            && message["target"]["name"] == TARGET
+            && message["target"]["kind"]
+                .as_array()
+                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "test"));
+        built
+            .then(|| message["executable"].as_str().map(String::from))
+            .flatten()
+    }
+}

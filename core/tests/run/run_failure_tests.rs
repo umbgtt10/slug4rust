@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use slug4rust::run::run_failure::RunFailure;
-use slug4rust::scopes::scope_key::ScopeKey;
+use slug4rust::run::scope_key::ScopeKey;
 
 const NODE: ScopeKey = ScopeKey {
     name: "node",

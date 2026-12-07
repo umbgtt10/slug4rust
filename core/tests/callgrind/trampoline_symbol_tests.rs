@@ -27,6 +27,18 @@ fn is_profile_of_the_profile_trampoline_is_true_and_of_others_false() {
 }
 
 #[test]
+fn is_profile_of_the_profile_trampoline_llvm_renamed_is_true() {
+    // Arrange
+    let renamed = format!("{PROFILE}.llvm.154485844969345484");
+
+    // Act
+    let found = TrampolineSymbol::is_profile(&renamed);
+
+    // Assert
+    assert!(found);
+}
+
+#[test]
 fn is_recursion_of_a_name_callgrind_marks_as_a_deeper_call_is_true() {
     // Arrange & Act
     let found = (
@@ -50,6 +62,18 @@ fn scope_slot_of_a_scope_trampoline_is_its_hexadecimal_slot() {
 
     // Assert
     assert_eq!(slots, [Some(0), Some(2), Some(31), Some(255)]);
+}
+
+#[test]
+fn scope_slot_of_a_scope_trampoline_llvm_renamed_is_its_slot() {
+    // Arrange
+    let renamed = format!("{}.llvm.5121987654321", scope("1f"));
+
+    // Act
+    let slot = TrampolineSymbol::scope_slot(&renamed);
+
+    // Assert
+    assert_eq!(slot, Some(31));
 }
 
 #[test]

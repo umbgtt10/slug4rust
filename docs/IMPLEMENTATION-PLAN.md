@@ -29,33 +29,38 @@ fixture/              a workspace of its own: package `measured`, test target `s
 
 | folder | type | what it is |
 |---|---|---|
-| `scopes/` | `ScopeKey` (record) | a scope's name and number: `node`, `Some(1)` |
+| `run/` | `ScopeKey` (record) | a scope's name and number: `node`, `Some(1)` |
 | | `ScopeTable` | assigns each key a slot on first use, up to `SLOTS` (256); refuses the 257th |
 | | `Trampolines` | `slug4rust_scope_trampoline::<SLOT>` for every slot, never inlined, in a `[[fn; 16]; 16]` table built by a macro; and `slug4rust_profile_trampoline`, the profile's |
-| `run/` | `Run` | a profile's run: its name and seed, the scope table and the open slots behind `RefCell`s; `scope(name, body)` and `scope_numbered(name, number, body)` run the body in its slot's trampoline and return what it returns; a scope already open, or one past the table, is recorded as the run's failure and its body run without a trampoline, so the profile completes and the failure is reported |
+| | `Run` | a profile's run: its name and seed, the scope table and the open slots behind `RefCell`s; `scope(name, body)` and `scope_numbered(name, number, body)` run the body in its slot's trampoline and return what it returns; a scope already open, or one past the table, is recorded as the run's failure and its body run without a trampoline, so the profile completes and the failure is reported |
 | | `RunFailure` | `ScopeReopened { name }`, `TooManyScopes { name }`, `DotInName { name }` |
-| `profiles/` | `Profile` (record) | `name`, `seed`, `body: fn(&Run)` |
+| | `Profile` (record) | `name`, `seed`, `body: fn(&Run)` |
 | `report/` | `ScopeMap` | what a run writes for the subcommand: profile, seed, failure, and each slot's key |
 | | `JsonWriter` | the core's own writer, keys in a fixed order (stingy4rust's) |
 | `callgrind/` | `CallgrindCosts` | Callgrind's output file read into each function's own and inclusive `Ir`: a function's cost lines, and the inclusive cost of each call it makes |
 | | `TrampolineSymbol` | a v0 symbol read for its slot: `...trampolineKj<hex>_...` |
-| | `ProfileFigures` | the join of a scope map and the costs: `instructions`, each scope's `instructions` (inclusive) and `own_instructions` (exclusive), `(outside scopes)` |
-| `budgets/` | `Tolerance`, `BudgetEntry`, `Budget`, `Verdict`, `Comparison`, `Recording` | stingy4rust's, over instructions, keyed by triple, CPU class and profile, with the toolchain and Valgrind version; the verdict `ToolchainMoved` |
+| | `FigureJoin` | the join of a scope map and the costs: `instructions`, each scope's `instructions` (inclusive) and `own_instructions` (exclusive), `(outside scopes)` |
+| `budget/` | `Tolerance`, `ProfileBudget`, `Budget`, `Verdict`, `Comparison`, `Recording` | stingy4rust's, over instructions, keyed by `MeasuringTarget` (triple and CPU class) and profile, each profile with its `Conditions` (toolchain and Valgrind version); the verdict `ToolchainMoved` |
+| `figures/` | `Figure` (record) | a figure's flat path and its count, stingy4rust's |
 
 ## 4. The cli's flow
 
 `EntryPoint` over three ports: `CommandRunner` (cargo, the profile executable, valgrind), `FileStore` (reports, budget,
 Callgrind's files) and `Clock`-free by design. `report` / `check` / `record`:
 
-1. `cargo metadata --format-version 1 --no-deps`: the package with a test target named `slug`, or `--package`.
-2. `cargo build --release --tests -p P --message-format=json`, `RUSTFLAGS` plus `-C symbol-mangling-version=v0`:
-   the `slug` executable's path from the compiler-artifact message.
-3. `<exe> --list`: the profiles' names.
-4. Per profile: `valgrind -v --tool=callgrind --demangle=no --dump-instr=no --compress-strings=no --compress-pos=no
-   --callgrind-out-file=<tmp>/<profile>.callgrind <exe>`, with `SLUG4RUST_PROFILE` and `SLUG4RUST_REPORT`; the CPU
-   class from stderr's `Arch and hwcaps` line; the Valgrind version from `valgrind --version`; the toolchain from
-   `rustc -vV`.
-5. `ProfileFigures` per profile; a profile new to the budget is run twice and must agree (ADR-FirstRunRunsTwice).
+1. `cargo metadata --format-version 1 --no-deps`: the package with a test target named `slug`, or `--package`
+   (`TargetFinder`); the budget read, unless only a report is asked for.
+2. `valgrind --version` first (`ValgrindVersion`), then `rustc -vV` in the workspace (`ToolchainReader`): the triple
+   and the version line.
+3. `cargo build --release --package P --test slug --target-dir <target>/slug4rust/build
+   --message-format=json-render-diagnostics`, `RUSTFLAGS` `-C symbol-mangling-version=v0 -C force-frame-pointers=no`
+   (`ProfileBuilder`): the `slug` executable's path from the compiler-artifact message.
+4. The executable run once natively (`ProfileLister`): the profiles' names from its scope maps, and a failed run found
+   in seconds.
+5. Per profile (`ProfileCounter`): `valgrind -v --log-file=<log> --tool=callgrind --demangle=no --dump-instr=no
+   --compress-strings=no --compress-pos=no --callgrind-out-file=<out> <exe>`, with `SLUG4RUST_PROFILE` and
+   `SLUG4RUST_REPORT`; the CPU class from the log's `Arch and hwcaps` line; `FigureJoin` over the scope map and the
+   costs. A profile new to the budget is counted twice and must agree (`ProfileMeasurer`, ADR-FirstRunRunsTwice).
 6. Print (table or JSON), compare (`check`), or write the budget (`record`).
 
 ## 5. Slices
@@ -86,15 +91,19 @@ the counts the design's spike found (section 5 of the design).
 
 ### Slice 3 -- the subcommand
 
-`budgets/` and the cli of section 4, tests first with fake ports; then `validation/` running the built subcommand over
+`budget/` and the cli of section 4, tests first with fake ports; then `validation/` running the built subcommand over
 the fixture under Valgrind: `report` prints the fixture's figures; `check` against a budget passes, fails on an over,
 admits a gain, reports `unbudgeted`, `missing` and `toolchain moved`; `record` writes the budget; a profile new to the
 budget is run twice. Valgrind missing is exit 2, named. **Done when** `cargo slug4rust check` in the fixture exits 0.
+The validation records its own budget in a scratch file and edits it, so it holds on any machine; its tests are
+compiled on Linux alone, where Valgrind runs. The profiles that cannot be counted -- `reopened`, a scope inside itself,
+and `wandering`, a count that moves with the clock -- live in `fixture/broken`, a workspace of its own, so a check of
+the fixture never meets them.
 
 ### Slice 4 -- the fixture's profiles and the own budget
 
 The fixture's profiles: `empty` (no scopes), `loop` (a loop of known length in a scope), `nested` (a scope in a scope),
-`numbered` (one name, three numbers), `reopened` (a scope inside itself: the run's failure). Their budget recorded by the
+`numbered` (one name, three numbers); `reopened` and `wandering` in `fixture/broken`. Their budget recorded by the
 tool, reviewed against the counts the profiles are built to have; xtask's own-budget gate, last in stage 2, Linux only.
 README's usage. **Release 0.1.0** at the owner's word.
 

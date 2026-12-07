@@ -5,7 +5,7 @@
 use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::run::run::Run;
 use slug4rust::run::run_failure::RunFailure;
-use slug4rust::scopes::scope_key::ScopeKey;
+use slug4rust::run::scope_key::ScopeKey;
 
 #[test]
 fn mapped_of_nested_scopes_keeps_each_with_the_slot_it_is_opened_inside() {

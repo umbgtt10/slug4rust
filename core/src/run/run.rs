@@ -9,9 +9,9 @@ use core::cell::RefCell;
 
 use crate::report::mapped_scope::MappedScope;
 use crate::run::run_failure::RunFailure;
-use crate::scopes::scope_key::ScopeKey;
-use crate::scopes::scope_table::ScopeTable;
-use crate::scopes::trampolines::Trampolines;
+use crate::run::scope_key::ScopeKey;
+use crate::run::scope_table::ScopeTable;
+use crate::run::trampolines::Trampolines;
 
 // A profile's run: its name and seed, and the scopes it opens, each body run
 // in its scope's trampoline. A scope that cannot be counted -- reopened inside

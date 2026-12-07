@@ -102,6 +102,10 @@ recursing. Each trampoline therefore ends by passing its slot to `black_box`, a 
 few instructions a call, the same on every run, counted in the scope. The fixture's `numbered` profile -- three scopes
 of one name -- is the validation that would catch a merge again.
 
+**A symbol is read up to its first `.`.** Slice 3 found, on the fixture's first run under the subcommand, the profile
+trampoline renamed `...18profile_trampoline.llvm.154485844969345484`: LLVM suffixes a symbol it promotes out of its
+codegen unit. A v0 symbol never holds a `.`, so whatever follows the first one is LLVM's or the linker's, not the name.
+
 **A scope is not opened inside itself**: Callgrind's inclusive cost of a function that recurses counts the nested calls
 twice. A run refuses to open a scope that is already open, naming it.
 
@@ -157,15 +161,18 @@ cargo slug4rust record [--package P] [--profile NAME] [--budget PATH]
 ```
 
 1. Find the package with a test target named `slug`, or the one `--package` names (`cargo metadata`).
-2. Build it: `cargo build --release --tests --package P` with `RUSTFLAGS` adding `-C symbol-mangling-version=v0` and
-   `-C force-frame-pointers=no`, and with debug symbols kept (`CARGO_PROFILE_RELEASE_STRIP=none`); find the `slug`
-   executable from cargo's JSON messages.
-3. For each profile (`--list` from the executable itself): run
-   `valgrind -v --tool=callgrind --demangle=no --dump-instr=no --compress-strings=no --compress-pos=no
-   --callgrind-out-file=<tmp> <exe>` with `SLUG4RUST_PROFILE` and `SLUG4RUST_REPORT` set; read the scope map; read
-   Callgrind's file for each trampoline's inclusive `Ir` -- its own cost lines plus the cost lines of the calls it
-   makes; compute exclusive figures.
-4. `report` prints; `check` compares with the budget; `record` writes it.
+2. Build it: `cargo build --release --package P --test slug --message-format=json-render-diagnostics` with `RUSTFLAGS`
+   set to `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, symbols kept (`CARGO_PROFILE_RELEASE_STRIP=none`),
+   into a target directory of its own (`<target>/slug4rust/build`), so the profile build's flags never invalidate the
+   project's own build; find the `slug` executable from cargo's JSON messages.
+3. Run the executable once natively, every profile or the one named, its scope maps written: the profiles' names, and a
+   run that failed -- a scope reopened, too many scopes -- found in seconds rather than under Valgrind.
+4. For each profile: run `valgrind -v --log-file=<log> --tool=callgrind --demangle=no --dump-instr=no
+   --compress-strings=no --compress-pos=no --callgrind-out-file=<out> <exe>` with `SLUG4RUST_PROFILE` and
+   `SLUG4RUST_REPORT` set -- Valgrind's verbose log in a file of its own, so the profile's own errors still show; read
+   the CPU class from the log, the scope map, and Callgrind's file for each trampoline's inclusive `Ir` -- its own cost
+   lines plus the cost lines of the calls it makes; compute exclusive figures.
+5. `report` prints; `check` compares with the budget; `record` writes it.
 
 Valgrind is a requirement, checked first: `valgrind --version` failing is "unable to measure" (exit 2), naming it.
 
@@ -188,7 +195,8 @@ amd64-cx16-lzcnt-rdtscp-sse3-ssse3-avx-avx2-bmi-f16c-rdrand-rdseed-fma` on the o
 measuring run's own output (`-v`), so no run is spent on it.
 
 **Tolerance** is per figure, zero by default as stingy4rust's is: an instruction count is exact, and a change of one
-instruction is a change. A figure may carry `{ "abs": N }` or `{ "rel": 0.001 }` where a project decides it may drift.
+instruction is a change. A figure may carry `{ "absolute": N }` or `{ "relative": 0.001 }`, stingy4rust's, where a
+project decides it may drift.
 
 **Verdicts** per figure: `within`, `gain` (below budget: admitted, with a hint to record), `over`, `unbudgeted`
 (measured, no budget), `missing` (budgeted, not measured), and `toolchain moved` (the run's toolchain or Valgrind

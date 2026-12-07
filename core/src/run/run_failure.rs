@@ -4,8 +4,8 @@
 
 use core::fmt;
 
-use crate::scopes::scope_key::ScopeKey;
-use crate::scopes::trampolines::Trampolines;
+use crate::run::scope_key::ScopeKey;
+use crate::run::trampolines::Trampolines;
 
 // What makes a run's figures untrustworthy: the run goes on, so the profile
 // completes, and the failure is reported in its place.

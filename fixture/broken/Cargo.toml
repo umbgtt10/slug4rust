@@ -1,0 +1,23 @@
+# A project whose profiles cannot be counted, as cargo-slug4rust's own tests
+# need it: a workspace of its own, so its breakage never reaches the measured
+# project's `cargo slug4rust check`.
+[workspace]
+
+[package]
+name = "broken"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+autotests = false
+
+[dependencies]
+slug4rust-core = { path = "../../core" }
+slug4rust-host = { path = "../../host" }
+
+# The profile target: a test with no harness, whose main runs the profile
+# SLUG4RUST_PROFILE names and writes its scope map to SLUG4RUST_REPORT.
+[[test]]
+name = "slug"
+path = "tests/slug.rs"
+harness = false
