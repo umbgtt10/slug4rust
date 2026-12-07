@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - 2026-12-07
+
+`Run` is `Clone`, its clones sharing its scopes; `Run::new` and
+`Run::failure` are no longer `const`, which is why this release is breaking.
+`slug4rust-host` changes only its version; `slug4rust-board` is still not
+published, its name reserved at 0.0.1.
+
+### Added
+
+- A run's clones share its scopes. A harness that measures through something
+  it must own past the profile's borrow -- a simulated cluster that keeps its
+  instruments as a `'static` box -- holds a clone of the run, and every scope
+  the clone opens is the run's: its slot, its parent, its failure.
+
+### Changed
+
+- `Run::new` and `Run::failure` are no longer `const fn`: the run's state is
+  one `Rc` a field. The fixture's figures move: its profiles' first
+  allocation inside the trampoline costs 665 instructions more under musl's
+  allocator, whose heap the run's four allocations before it have changed,
+  and opening a nested scope 5 more, for the indirection.
+
 ## [0.2.0] - 2026-12-07
 
 Every figure moves: the profile target is built static, for musl. Budgets are
@@ -107,6 +129,7 @@ recorded as one, from `cargo slug4rust`. Microcontrollers come later:
 - The names reserved: `cargo-slug4rust`, `slug4rust-core`, `slug4rust-host`
   and `slug4rust-board`.
 
+[0.3.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.3.0
 [0.2.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.2.0
 [0.1.2]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.2
 [0.1.1]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.1
