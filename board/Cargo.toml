@@ -1,0 +1,16 @@
+[package]
+name = "slug4rust-board"
+description = "The microcontroller's side of cargo-slug4rust: the counts a profile run on a board reports. In development: this release reserves the name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../README.md"
+keywords = ["performance", "instructions", "budget", "microcontroller", "no-std"]
+categories = ["development-tools::profiling", "no-std"]
+
+[lib]
+name = "slug4rust_board"
+path = "src/lib.rs"

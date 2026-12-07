@@ -1,0 +1,16 @@
+[package]
+name = "slug4rust-host"
+description = "The host's side of cargo-slug4rust: the counters a hosted profile target can read. In development: this release reserves the name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../README.md"
+keywords = ["performance", "instructions", "budget", "profiling", "ci"]
+categories = ["development-tools::profiling"]
+
+[lib]
+name = "slug4rust_host"
+path = "src/lib.rs"

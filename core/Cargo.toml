@@ -1,0 +1,16 @@
+[package]
+name = "slug4rust-core"
+description = "The counting behind cargo-slug4rust: the instructions a Rust codebase executes under fixed load profiles, by scope, held to a budget. In development: this release reserves the name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../README.md"
+keywords = ["performance", "instructions", "budget", "profiling", "ci"]
+categories = ["development-tools::profiling"]
+
+[lib]
+name = "slug4rust"
+path = "src/lib.rs"

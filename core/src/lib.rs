@@ -1,0 +1,9 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+//! The counting behind `cargo-slug4rust`. In development: this release
+//! reserves the name and carries no API yet.
+
+#![no_std]
+#![forbid(unsafe_code)]
