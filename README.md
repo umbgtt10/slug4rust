@@ -5,7 +5,7 @@ instructions each fixed load profile executes, counted by scope and
 deterministically, and checked in CI -- so what a change costs in work is seen,
 and what it saves is kept.
 
-**0.1.0 counts on hosts**: `cargo-slug4rust`, the subcommand, built from
+**0.1 counts on hosts**: `cargo-slug4rust`, the subcommand, built from
 `slug4rust-core` and `slug4rust-host`. Microcontrollers come later:
 `slug4rust-board` is not published in this release, its name reserved at
 0.0.1.
