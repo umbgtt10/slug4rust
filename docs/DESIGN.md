@@ -283,6 +283,12 @@ Instructions on the host are not the boards' cycles. Two paths, decided with the
 3. **Valgrind on the second laptop and in CI.** Callgrind must be installed wherever the gate runs; on Windows and macOS
    (CI's other legs) it does not exist, and the gate there says so and measures nothing. On Linux CI it runs: a runner
    reproduced the fixture's budget exactly on 2026-12-07. Whether another Valgrind version counts alike is still open.
+   If it does, the Valgrind version could become a recorded note rather than a condition that reads `toolchain moved`,
+   and a machine on another Valgrind would check against the same budget. The test: the fixture's and IBFT's profiles
+   counted under Valgrind 3.22 (Ubuntu 24.04's) beside 3.26, the table showing budget and measurement side by side.
+   Three ways to get 3.22, left to the owner on 2026-12-07: build it from upstream's release into `/tmp` (upstream's
+   build scripts run on the machine); run it in an Ubuntu 24.04 container (no container runtime is installed yet); or
+   skip it, and re-record on every Valgrind bump, as on a toolchain bump.
 4. ~~The project's own `rustflags`.~~ Settled on 2026-12-07 (0.1.2): the profile build set `RUSTFLAGS` to
    `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, which replaced whatever `rustflags` a project configures
    -- cargo merges no two sources -- and both flags were rustc's defaults already. The build now sets none; the
