@@ -152,6 +152,11 @@ seed. Run with `SLUG4RUST_REPORT` naming a file and `SLUG4RUST_PROFILE` naming o
 one thread and writes the scope map and the profile's name to the report. The subcommand runs each profile in a
 Callgrind process of its own, so one profile's figures never carry another's setup.
 
+**A run's clones share its scopes.** A harness that measures through something it must own past the profile's borrow
+-- a simulated cluster that keeps its instruments as a `'static` box -- holds a clone of the run, and every scope the
+clone opens is the run's: its slot, its parent, its failure. Found on 2026-12-07, bringing a second protocol under the
+tool; the state behind the clones is one `Rc` a field, allocated before the profile trampoline is entered.
+
 ```rust
 static PROFILES: [Profile; 1] = [Profile { name: "hundred-blocks", seed: 2026, body: hundred_blocks }];
 
