@@ -38,7 +38,7 @@ jobs:
 
       # The counter: Callgrind runs the fixture's profiles in the validation and
       # the own budget. Linux only -- Valgrind does not run on Windows or macOS,
-      # where those tests say so and measure nothing.
+      # where the validation's tests are left out of the build.
       - name: Install Valgrind
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y valgrind

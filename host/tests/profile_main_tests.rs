@@ -4,7 +4,7 @@
 
 use crate::support::fake_environment::FakeEnvironment;
 use crate::support::fake_report_sink::FakeReportSink;
-use slug4rust::profiles::profile::Profile;
+use slug4rust::run::profile::Profile;
 use slug4rust::run::run::Run;
 use slug4rust_host::profile_main::ProfileMain;
 use std::process::ExitCode;

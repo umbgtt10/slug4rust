@@ -2,8 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+mod budget;
 mod callgrind;
-mod profiles;
 mod report;
 mod run;
-mod scopes;

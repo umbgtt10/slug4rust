@@ -11,8 +11,8 @@
 
 extern crate alloc;
 
+pub mod budget;
 pub mod callgrind;
-pub mod profiles;
+pub mod figures;
 pub mod report;
 pub mod run;
-pub mod scopes;

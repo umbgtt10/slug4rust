@@ -6,7 +6,8 @@
 // scheme: slug4rust's `Trampolines`, the profile's by its name and a scope's
 // by its name and the slot its const parameter carries, in hexadecimal --
 // `16scope_trampolineKj1f_` is slot 31. Callgrind marks a function called
-// inside itself with a `'` and a level.
+// inside itself with a `'` and a level; LLVM renames a symbol it promotes out
+// of its unit with a `.llvm.` suffix, and a v0 symbol never holds a `.`.
 pub struct TrampolineSymbol;
 
 impl TrampolineSymbol {
@@ -17,7 +18,8 @@ impl TrampolineSymbol {
 
     #[must_use]
     pub fn is_profile(name: &str) -> bool {
-        Self::is_ours(name) && name.ends_with(Self::PROFILE)
+        let symbol = name.split_once('.').map_or(name, |(symbol, _)| symbol);
+        Self::is_ours(symbol) && symbol.ends_with(Self::PROFILE)
     }
 
     #[must_use]

@@ -23,6 +23,10 @@ path = "src/lib.rs"
 name = "all_tests"
 path = "tests/all_tests.rs"
 
+[dependencies]
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
 # No `unsafe` in any target, tests included: the trampolines need none.
 [lints.rust]
 unsafe_code = "forbid"

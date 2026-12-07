@@ -6,13 +6,13 @@ use std::hint::black_box;
 use std::process::ExitCode;
 
 use measured::work::Work;
-use slug4rust::profiles::profile::Profile;
+use slug4rust::run::profile::Profile;
 use slug4rust::run::run::Run;
 use slug4rust_host::file_report_sink::FileReportSink;
 use slug4rust_host::process_environment::ProcessEnvironment;
 use slug4rust_host::profile_main::ProfileMain;
 
-static PROFILES: [Profile; 5] = [
+static PROFILES: [Profile; 4] = [
     Profile {
         name: "empty",
         seed: 2026,
@@ -32,11 +32,6 @@ static PROFILES: [Profile; 5] = [
         name: "numbered",
         seed: 2026,
         body: numbered,
-    },
-    Profile {
-        name: "reopened",
-        seed: 2026,
-        body: reopened,
     },
 ];
 
@@ -59,10 +54,6 @@ fn numbered(run: &Run) {
             Work::summed(u64::from(number) * 100)
         }));
     }
-}
-
-fn reopened(run: &Run) {
-    run.scope("outer", || run.scope("outer", || black_box(Work::summed(10))));
 }
 
 fn main() -> ExitCode {

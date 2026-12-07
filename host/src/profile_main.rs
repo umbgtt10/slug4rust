@@ -4,10 +4,10 @@
 
 use std::process::ExitCode;
 
-use slug4rust::profiles::profile::Profile;
-use slug4rust::profiles::profile_runner::ProfileRunner;
 use slug4rust::report::scope_map::ScopeMap;
 use slug4rust::report::scope_map_json::ScopeMapJson;
+use slug4rust::run::profile::Profile;
+use slug4rust::run::profile_runner::ProfileRunner;
 
 use crate::environment::Environment;
 use crate::report_sink::ReportSink;
