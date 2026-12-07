@@ -8,10 +8,10 @@
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 1353,
-            "scopes.(outside scopes).instructions": 1148,
-            "scopes.align.instructions": 205,
-            "scopes.align.own_instructions": 205
+            "instructions": 1938,
+            "scopes.(outside scopes).instructions": 1813,
+            "scopes.align.instructions": 125,
+            "scopes.align.own_instructions": 125
           }
         },
         "empty": {
@@ -26,8 +26,8 @@
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 6170,
-            "scopes.(outside scopes).instructions": 1143,
+            "instructions": 6835,
+            "scopes.(outside scopes).instructions": 1808,
             "scopes.work.instructions": 5027,
             "scopes.work.own_instructions": 5027
           }
@@ -36,20 +36,20 @@
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 8942,
-            "scopes.(outside scopes).instructions": 1145,
+            "instructions": 9612,
+            "scopes.(outside scopes).instructions": 1810,
             "scopes.inner.instructions": 2527,
             "scopes.inner.own_instructions": 2527,
-            "scopes.outer.instructions": 7797,
-            "scopes.outer.own_instructions": 5270
+            "scopes.outer.instructions": 7802,
+            "scopes.outer.own_instructions": 5275
           }
         },
         "numbered": {
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 4862,
-            "scopes.(outside scopes).instructions": 1778,
+            "instructions": 5459,
+            "scopes.(outside scopes).instructions": 2375,
             "scopes.node 1.instructions": 528,
             "scopes.node 1.own_instructions": 528,
             "scopes.node 2.instructions": 1028,

@@ -2,6 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use alloc::rc::Rc;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::cell::Cell;
@@ -19,30 +20,34 @@ use crate::run::trampolines::Trampolines;
 // first was -- still runs its body, so the profile completes; the run keeps
 // the first such failure for the report. Each scope keeps the parent it was
 // first opened inside, so its own count is its count less its children's.
+// Its clones share its scopes: a harness that must own what it measures
+// through -- a cluster's instruments, kept past the profile's borrow -- holds
+// a clone, and every scope it opens is the run's.
+#[derive(Clone)]
 pub struct Run {
     profile: &'static str,
     seed: u64,
-    table: RefCell<ScopeTable>,
-    open: RefCell<Vec<usize>>,
-    parents: RefCell<Vec<Option<usize>>>,
-    failure: Cell<Option<RunFailure>>,
+    table: Rc<RefCell<ScopeTable>>,
+    open: Rc<RefCell<Vec<usize>>>,
+    parents: Rc<RefCell<Vec<Option<usize>>>>,
+    failure: Rc<Cell<Option<RunFailure>>>,
 }
 
 impl Run {
     #[must_use]
-    pub const fn new(profile: &'static str, seed: u64) -> Self {
+    pub fn new(profile: &'static str, seed: u64) -> Self {
         Self {
             profile,
             seed,
-            table: RefCell::new(ScopeTable::new()),
-            open: RefCell::new(Vec::new()),
-            parents: RefCell::new(Vec::new()),
-            failure: Cell::new(None),
+            table: Rc::new(RefCell::new(ScopeTable::new())),
+            open: Rc::new(RefCell::new(Vec::new())),
+            parents: Rc::new(RefCell::new(Vec::new())),
+            failure: Rc::new(Cell::new(None)),
         }
     }
 
     #[must_use]
-    pub const fn failure(&self) -> Option<RunFailure> {
+    pub fn failure(&self) -> Option<RunFailure> {
         self.failure.get()
     }
 

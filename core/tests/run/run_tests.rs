@@ -7,6 +7,48 @@ use slug4rust::run::run::Run;
 use slug4rust::run::run_failure::RunFailure;
 use slug4rust::run::scope_key::ScopeKey;
 
+// A harness that must own what it measures through -- a cluster's
+// instruments, kept past the profile's borrow -- holds a clone: its scopes are
+// the run's, and so is a failure it causes.
+#[test]
+fn clone_opens_its_scopes_in_the_run_it_was_cloned_from() {
+    // Arrange
+    let run = Run::new("cluster", 2026);
+    let instruments = run.clone();
+
+    // Act
+    run.scope("outer", || {
+        instruments.scope_numbered("node", 3, || ());
+        instruments.scope("outer", || ());
+    });
+
+    // Assert
+    assert_eq!(
+        run.mapped(),
+        vec![
+            MappedScope {
+                name: String::from("outer"),
+                number: None,
+                parent: None,
+            },
+            MappedScope {
+                name: String::from("node"),
+                number: Some(3),
+                parent: Some(0),
+            },
+        ]
+    );
+    assert_eq!(
+        run.failure(),
+        Some(RunFailure::ScopeReopened {
+            scope: ScopeKey {
+                name: "outer",
+                number: None,
+            }
+        })
+    );
+}
+
 #[test]
 fn mapped_of_nested_scopes_keeps_each_with_the_slot_it_is_opened_inside() {
     // Arrange
