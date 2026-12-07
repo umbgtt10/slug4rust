@@ -50,6 +50,24 @@ fn in_broken_report_of_a_scope_opened_inside_itself_exits_2_naming_it() {
     );
 }
 
+// A project's own configuration sets the flag its profile target cannot
+// compile without: the subcommand builds with the project's flags, not its
+// own in their place.
+#[test]
+fn in_configured_report_builds_with_the_project_s_own_rustflags() {
+    // Arrange & Act
+    let run = SubcommandRun::in_configured(&["report", "--format", "json"]);
+
+    // Assert
+    assert_eq!(run.exit_code(), Some(0), "{}", run.stderr());
+    assert!(
+        run.figure("configured", "scopes.work.instructions")
+            .is_some(),
+        "{}",
+        run.stdout()
+    );
+}
+
 #[test]
 fn in_fixture_check_against_the_budget_just_recorded_exits_0() {
     // Arrange

@@ -1,0 +1,28 @@
+# A project whose profile target compiles only with the `--cfg` its own
+# .cargo/config.toml sets, as cargo-slug4rust's own tests need it: the
+# subcommand builds a profile target with the project's flags, never its own
+# in their place. A workspace of its own, so its configuration reaches no
+# other fixture.
+[workspace]
+
+[package]
+name = "configured"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+autotests = false
+
+[dependencies]
+slug4rust-core = { path = "../../core" }
+slug4rust-host = { path = "../../host" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(configured)"] }
+
+# The profile target: a test with no harness, whose main runs the profile
+# SLUG4RUST_PROFILE names and writes its scope map to SLUG4RUST_REPORT.
+[[test]]
+name = "slug"
+path = "tests/slug.rs"
+harness = false

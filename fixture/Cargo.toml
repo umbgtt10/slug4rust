@@ -2,9 +2,10 @@
 # workspace of its own, outside the repository's, so each project's profile
 # target, budget and deliberate breakage stay out of the tool's build. Members
 # are measured, whose figures are known by construction; broken, whose
-# profiles cannot be counted, is a workspace of its own, so a check of this
-# one never meets it.
+# profiles cannot be counted, and configured, whose profile target needs its
+# own configuration's flags, are workspaces of their own, so a check of this
+# one never meets them.
 [workspace]
 resolver = "2"
 members = ["measured"]
-exclude = ["broken"]
+exclude = ["broken", "configured"]

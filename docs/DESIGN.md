@@ -94,9 +94,10 @@ the **exclusive** figure (a scope's own, its children's taken away), which is th
 The run writes, before it ends, a small **scope map** -- slot, name, number -- to the report file; the subcommand reads
 Callgrind's output for the trampolines' symbols and joins the two. A trampoline's symbol carries its slot only in
 Rust's **v0 symbol mangling** (`-C symbol-mangling-version=v0`), where a const generic's value is part of the name --
-`trampolineKj2_` is slot 2, the value in hexadecimal; the legacy mangling hides it behind a hash. The subcommand builds
-the profile target with v0 mangling and runs Callgrind with `--demangle=no`, and decodes the slot from the mangled name
-itself.
+`trampolineKj2_` is slot 2, the value in hexadecimal; the legacy mangling hides it behind a hash. v0 is rustc's default
+(1.100.1 emits no legacy symbol at all), so the subcommand relies on it rather than setting it, runs Callgrind with
+`--demangle=no`, and decodes the slot from the mangled name itself; a project on a toolchain whose default is still the
+legacy mangling adds `-C symbol-mangling-version=v0` to its own rustflags, as the join's failure says.
 
 **Proven by a spike, 2026-12-07**, Valgrind 3.26.0, rustc 1.100.1: three trampolines, slot 1 nested in slot 0, each
 around a loop of known length, run twice under Callgrind: 331,521 instructions both times; slot 1's inclusive count
@@ -177,10 +178,11 @@ cargo slug4rust record [--package P] [--profile NAME] [--budget PATH]
 ```
 
 1. Find the package with a test target named `slug`, or the one `--package` names (`cargo metadata`).
-2. Build it: `cargo build --release --package P --test slug --message-format=json-render-diagnostics` with `RUSTFLAGS`
-   set to `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, symbols kept (`CARGO_PROFILE_RELEASE_STRIP=none`),
-   into a target directory of its own (`<target>/slug4rust/build`), so the profile build's flags never invalidate the
-   project's own build; find the `slug` executable from cargo's JSON messages.
+2. Build it: `cargo build --release --package P --test slug --message-format=json-render-diagnostics` with the
+   project's own flags -- cargo takes a build's flags from one source alone, so setting `RUSTFLAGS` would drop every
+   `rustflags` of the project's configuration, its portable backends' `--cfg`s among them (section 3) -- symbols kept
+   (`CARGO_PROFILE_RELEASE_STRIP=none`), into a target directory of its own (`<target>/slug4rust/build`), so the profile
+   build's settings never invalidate the project's own build; find the `slug` executable from cargo's JSON messages.
 3. Run the executable once natively, every profile or the one named, its scope maps written: the profiles' names, and a
    run that failed -- a scope reopened, too many scopes -- found in seconds rather than under Valgrind.
 4. For each profile: run `valgrind -v --log-file=<log> --tool=callgrind --demangle=no --dump-instr=no
@@ -273,7 +275,7 @@ Instructions on the host are not the boards' cycles. Two paths, decided with the
 3. **Valgrind on the second laptop and in CI.** Callgrind must be installed wherever the gate runs; on Windows and macOS
    (CI's other legs) it does not exist, and the gate there says so and measures nothing, as stingy4rust's gate is held
    to one target in IBFT today.
-4. **The project's own `rustflags`.** The profile build sets `RUSTFLAGS`, which replaces whatever `build.rustflags` a
-   project's `.cargo/config.toml` sets -- so the portable-backend `--cfg`s of section 3 are lost unless the project puts
-   them in `RUSTFLAGS` itself. The build should add its two flags to the project's, through `--config`, rather than
-   replace them. Found in slice 5.
+4. ~~The project's own `rustflags`.~~ Settled on 2026-12-07 (0.1.2): the profile build set `RUSTFLAGS` to
+   `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, which replaced whatever `rustflags` a project configures
+   -- cargo merges no two sources -- and both flags were rustc's defaults already. The build now sets none; the
+   `configured` fixture, whose profile target compiles only with its configuration's `--cfg`, is the validation.

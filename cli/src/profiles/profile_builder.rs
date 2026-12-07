@@ -11,13 +11,15 @@ use crate::profiles::profile_target::ProfileTarget;
 use crate::profiles::work_paths::WorkPaths;
 use crate::unable::Unable;
 
-const FLAGS: &str = "-C symbol-mangling-version=v0 -C force-frame-pointers=no";
 const TARGET: &str = "slug";
 
-// Builds a project's profile target as the design has it -- released, its
-// symbols in Rust's v0 mangling, which carries each trampoline's slot, and not
-// stripped -- into a target directory of its own, and finds the `slug`
-// executable in cargo's messages: cargo, not a guess, says where it is.
+// Builds a project's profile target as the design has it -- released, not
+// stripped, with the project's own flags: the profile is the binary the
+// project builds, and a project's `--cfg`s, its portable backends' among them,
+// stay in force -- into a target directory of its own, and finds the `slug`
+// executable in cargo's messages: cargo, not a guess, says where it is. Its
+// symbols are in Rust's v0 mangling, which carries each trampoline's slot, by
+// the toolchain's default; a project on another sets it in its own flags.
 pub struct ProfileBuilder<'a> {
     runner: &'a dyn CommandRunner,
 }
@@ -45,13 +47,10 @@ impl<'a> ProfileBuilder<'a> {
             .map(String::from)
             .to_vec(),
             directory: Some(target.workspace_root.clone()),
-            environment: vec![
-                (String::from("RUSTFLAGS"), String::from(FLAGS)),
-                (
-                    String::from("CARGO_PROFILE_RELEASE_STRIP"),
-                    String::from("none"),
-                ),
-            ],
+            environment: vec![(
+                String::from("CARGO_PROFILE_RELEASE_STRIP"),
+                String::from("none"),
+            )],
             shows_errors: true,
             clears_environment: false,
         })?;

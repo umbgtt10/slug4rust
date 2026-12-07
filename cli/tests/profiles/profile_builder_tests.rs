@@ -35,7 +35,7 @@ fn build_of_a_profile_target_is_its_slug_executable() {
 }
 
 #[test]
-fn build_runs_cargo_with_v0_symbols_into_a_target_directory_of_its_own() {
+fn build_runs_cargo_with_the_project_s_own_flags_into_a_target_directory_of_its_own() {
     // Arrange
     let store = FakeFileStore::new();
     let runner =
@@ -64,16 +64,10 @@ fn build_runs_cargo_with_v0_symbols_into_a_target_directory_of_its_own() {
             .map(String::from)
             .to_vec(),
             directory: Some(String::from("/w")),
-            environment: vec![
-                (
-                    String::from("RUSTFLAGS"),
-                    String::from("-C symbol-mangling-version=v0 -C force-frame-pointers=no"),
-                ),
-                (
-                    String::from("CARGO_PROFILE_RELEASE_STRIP"),
-                    String::from("none"),
-                ),
-            ],
+            environment: vec![(
+                String::from("CARGO_PROFILE_RELEASE_STRIP"),
+                String::from("none"),
+            )],
             shows_errors: true,
             clears_environment: false,
         }]

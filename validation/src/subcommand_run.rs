@@ -37,9 +37,29 @@ impl SubcommandRun {
         Self::run(&Self::fixture().join("broken"), arguments, Vec::new())
     }
 
+    // A run in the configured fixture from a shell that exports no RUSTFLAGS,
+    // so the project's own configuration is all the build has to go by.
+    #[must_use]
+    pub fn in_configured(arguments: &[&str]) -> Self {
+        let mut command = Self::command(&Self::fixture().join("configured"), arguments);
+        command.env_remove("RUSTFLAGS");
+        Self::started(command)
+    }
+
     #[must_use]
     pub fn in_fixture(arguments: &[&str]) -> Self {
         Self::run(&Self::fixture(), arguments, Vec::new())
+    }
+
+    fn started(command: Command) -> Self {
+        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut command = command;
+        let output = command.output().expect("the built subcommand starts");
+        Self {
+            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+            exit_code: output.status.code(),
+        }
     }
 
     #[must_use]
@@ -67,19 +87,9 @@ impl SubcommandRun {
     }
 
     fn run(directory: &Path, arguments: &[&str], variables: Vec<(OsString, OsString)>) -> Self {
-        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut command = Command::new(Self::binary());
-        command
-            .arg("slug4rust")
-            .args(arguments)
-            .current_dir(directory);
+        let mut command = Self::command(directory, arguments);
         command.envs(variables);
-        let output = command.output().expect("the built subcommand starts");
-        Self {
-            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-            exit_code: output.status.code(),
-        }
+        Self::started(command)
     }
 
     #[must_use]
@@ -128,6 +138,15 @@ impl SubcommandRun {
 
     fn cargo() -> OsString {
         var_os("CARGO").unwrap_or_else(|| OsString::from("cargo"))
+    }
+
+    fn command(directory: &Path, arguments: &[&str]) -> Command {
+        let mut command = Command::new(Self::binary());
+        command
+            .arg("slug4rust")
+            .args(arguments)
+            .current_dir(directory);
+        command
     }
 
     fn fixture() -> PathBuf {
