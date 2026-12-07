@@ -2,8 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-//! The microcontroller's side of `cargo-slug4rust`. In development: this
-//! release reserves the name and carries no API yet.
+//! The microcontroller's side of `cargo-slug4rust`. In development: no API
+//! yet; the name is reserved at 0.0.1.
 
 #![no_std]
 #![forbid(unsafe_code)]

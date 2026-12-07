@@ -1,6 +1,6 @@
 [package]
 name = "slug4rust-host"
-description = "The host's side of cargo-slug4rust: the counters a hosted profile target can read. In development: this release reserves the name."
+description = "The host's side of cargo-slug4rust: a profile target's main, which runs each profile in its trampolines and writes the scope maps the subcommand joins with Callgrind's counts."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

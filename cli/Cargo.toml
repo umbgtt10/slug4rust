@@ -1,6 +1,6 @@
 [package]
 name = "cargo-slug4rust"
-description = "A cargo subcommand that holds a Rust codebase to instruction budgets: the instructions each fixed load profile executes, by scope, counted deterministically. In development: this release reserves the name."
+description = "A cargo subcommand that holds a Rust codebase to instruction budgets: the instructions each fixed load profile executes, by scope, counted deterministically by Callgrind: report, check, record."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

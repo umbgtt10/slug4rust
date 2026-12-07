@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to `cargo-slug4rust` and its crates are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.1.0] - 2026-12-07
+
+The host tool: a project's load profiles counted under Valgrind's Callgrind,
+the instructions each executes reported by scope, held to a budget and
+recorded as one, from `cargo slug4rust`. Microcontrollers come later:
+`slug4rust-board` is not published in this release, its name reserved at
+0.0.1.
+
+### Added
+
+- Scopes as trampolines (`slug4rust::run`): a scope's body runs inside a
+  never-inlined function of its own slot, one of 256, so Callgrind's
+  inclusive count of the trampoline is the scope's figure. A profile is a
+  plain function in a registry, handed a `Run` whose `scope` and
+  `scope_numbered` take the body as a closure and return what it returns. A
+  scope reopened inside itself, a 257th scope or a name with a dot is the
+  run's failure, its body still run.
+- The scope map (`slug4rust::report`): what a run writes for the subcommand --
+  each slot's name, number and the scope it is opened inside -- in JSON, keys
+  in a fixed order.
+- Callgrind's costs (`slug4rust::callgrind`): its output read into each
+  function's own and inclusive instructions, each trampoline's slot read from
+  its v0 symbol, and the join into figures: `instructions`, each scope's
+  `instructions` and `own_instructions`, and `(outside scopes)`.
+- Budgets (`slug4rust::budget`): stingy4rust's -- within, a gain, over,
+  unbudgeted or missing, zero tolerance unless a figure carries one -- keyed
+  by target triple and the CPU class Valgrind presents, each profile with the
+  toolchain and Valgrind it was recorded under; a run under others reports
+  every figure as `toolchain moved`.
+- `slug4rust-host`: `ProfileMain`, a profile target's `main`, which runs each
+  profile and writes its scope map to the file `SLUG4RUST_REPORT` names,
+  exiting 2 if a run failed.
+- `cargo slug4rust report|check|record`: finds the package whose `slug` test
+  target holds the profiles, builds it in release with v0 symbols into a
+  target directory of its own, lists the profiles with one native run, counts
+  each under Callgrind, and prints a table or JSON; exits 0 within budget, 1
+  over it, 2 unable to measure. A profile new to the budget is counted twice
+  and must agree.
+
+## [0.0.1] - 2026-12-07
+
+### Added
+
+- The names reserved: `cargo-slug4rust`, `slug4rust-core`, `slug4rust-host`
+  and `slug4rust-board`.
+
+[0.1.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.0
+[0.0.1]: https://crates.io/crates/cargo-slug4rust/0.0.1

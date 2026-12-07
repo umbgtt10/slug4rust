@@ -1,6 +1,6 @@
 [package]
 name = "slug4rust-board"
-description = "The microcontroller's side of cargo-slug4rust: the counts a profile run on a board reports. In development: this release reserves the name."
+description = "The microcontroller's side of cargo-slug4rust: the counts a profile run on a board reports. In development: no API yet."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -5,10 +5,10 @@ instructions each fixed load profile executes, counted by scope and
 deterministically, and checked in CI -- so what a change costs in work is seen,
 and what it saves is kept.
 
-**Not yet released.** The published 0.0.1 crates reserve the names:
-`cargo-slug4rust`, the subcommand, and `slug4rust-core`, `slug4rust-host` and
-`slug4rust-board`, the libraries it is built from. 0.1.0 is the first release
-that measures.
+**0.1.0 counts on hosts**: `cargo-slug4rust`, the subcommand, built from
+`slug4rust-core` and `slug4rust-host`. Microcontrollers come later:
+`slug4rust-board` is not published in this release, its name reserved at
+0.0.1.
 
 It is the speed sibling of [stingy4rust](https://github.com/umbgtt10/stingy4rust),
 which holds a codebase to budgets of heap, storage and wire bytes. Like it,
