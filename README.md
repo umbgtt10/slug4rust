@@ -17,6 +17,14 @@ and between runs, and a figure that moves with nothing changed would be read as
 a change. The instructions a deterministic profile executes, counted under
 Callgrind, do not.
 
+## Design
+
+- [`docs/DESIGN.md`](docs/DESIGN.md): what it counts and exactly how -- Callgrind, scopes as trampolines, determinism,
+  the subcommand, budgets and the gate -- decided on 2026-12-07.
+- [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md): how it is built, slice by slice.
+- [`docs/ADRs/`](docs/ADRs/README.md): each decision, and what forced it.
+- [`CLAUDE.md`](CLAUDE.md): the repository's rules.
+
 ## Licence
 
 MIT -- see [`LICENSE`](LICENSE).
