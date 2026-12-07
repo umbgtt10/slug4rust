@@ -22,6 +22,10 @@ fn cargo(arguments: &[&str], directory: Option<String>) -> Invocation {
     }
 }
 
+// Unix alone: on Windows, Git's `env` adds a TERM and a HOME of its own before
+// it prints, and the environment is cleared only for runs under Valgrind,
+// which is Linux's.
+#[cfg(unix)]
 #[test]
 fn run_clearing_the_environment_hands_the_program_only_what_it_names() {
     // Arrange
