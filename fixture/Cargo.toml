@@ -1,0 +1,7 @@
+# The projects cargo-slug4rust is run on in its own tests and its own gate: a
+# workspace of its own, outside the repository's, so each project's profile
+# target, budget and deliberate breakage stay out of the tool's build. Members
+# are measured, whose figures are known by construction.
+[workspace]
+resolver = "2"
+members = ["measured"]

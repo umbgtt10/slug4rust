@@ -6,4 +6,4 @@
 //! release reserves the name and carries no API yet.
 
 #![no_std]
-#![deny(unsafe_code)]
+#![forbid(unsafe_code)]
