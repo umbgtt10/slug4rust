@@ -2,9 +2,37 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::run::run::Run;
 use slug4rust::run::run_failure::RunFailure;
 use slug4rust::scopes::scope_key::ScopeKey;
+
+#[test]
+fn mapped_of_nested_scopes_keeps_each_with_the_slot_it_is_opened_inside() {
+    // Arrange
+    let run = Run::new("nested", 7);
+    run.scope("outer", || run.scope_numbered("inner", 2, || ()));
+
+    // Act
+    let mapped = run.mapped();
+
+    // Assert
+    assert_eq!(
+        mapped,
+        [
+            MappedScope {
+                name: String::from("outer"),
+                number: None,
+                parent: None,
+            },
+            MappedScope {
+                name: String::from("inner"),
+                number: Some(2),
+                parent: Some(0),
+            },
+        ]
+    );
+}
 
 #[test]
 fn profile_and_seed_are_the_run_s() {
@@ -109,6 +137,28 @@ fn scope_opened_again_after_closing_is_the_same_scope() {
     assert_eq!(total, 3);
     assert_eq!(run.scopes().len(), 1);
     assert_eq!(run.failure(), None);
+}
+
+#[test]
+fn scope_opened_inside_another_parent_runs_its_body_and_fails_the_run() {
+    // Arrange
+    let run = Run::new("moved", 1);
+    run.scope("first", || run.scope("inner", || ()));
+
+    // Act
+    let value = run.scope("second", || run.scope("inner", || 9));
+
+    // Assert
+    assert_eq!(value, 9);
+    assert_eq!(
+        run.failure(),
+        Some(RunFailure::ScopeMoved {
+            scope: ScopeKey {
+                name: "inner",
+                number: None
+            }
+        })
+    );
 }
 
 #[test]

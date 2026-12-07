@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use alloc::string::String;
-use alloc::string::ToString;
 
 use crate::report::json_writer::JsonWriter;
+use crate::report::mapped_scope::MappedScope;
 use crate::report::scope_map::ScopeMap;
 
 // The report a profile target writes: every profile it ran, with its scopes by
@@ -37,35 +37,39 @@ impl ScopeMapJson {
         let writer = writer
             .begin_object()
             .key("profile")
-            .string(map.profile)
+            .string(&map.profile)
             .key("seed")
             .number(map.seed)
             .key("failure");
-        let writer = match map.failure {
-            Some(failure) => writer.string(&failure.to_string()),
+        let writer = match &map.failure {
+            Some(failure) => writer.string(failure),
             None => writer.null(),
         };
         map.scopes
             .iter()
             .enumerate()
-            .fold(
-                writer.key("scopes").begin_array(),
-                |writer, (slot, scope)| {
-                    let writer = writer
-                        .begin_object()
-                        .key("slot")
-                        .number(slot as u64)
-                        .key("name")
-                        .string(scope.name)
-                        .key("number");
-                    match scope.number {
-                        Some(number) => writer.number(u64::from(number)),
-                        None => writer.null(),
-                    }
-                    .end_object()
-                },
-            )
+            .fold(writer.key("scopes").begin_array(), Self::scope)
             .end_array()
             .end_object()
+    }
+
+    fn scope(writer: JsonWriter, (slot, scope): (usize, &MappedScope)) -> JsonWriter {
+        let writer = writer
+            .begin_object()
+            .key("slot")
+            .number(slot as u64)
+            .key("name")
+            .string(&scope.name)
+            .key("number");
+        let writer = match scope.number {
+            Some(number) => writer.number(u64::from(number)),
+            None => writer.null(),
+        }
+        .key("parent");
+        match scope.parent {
+            Some(parent) => writer.number(parent as u64),
+            None => writer.null(),
+        }
+        .end_object()
     }
 }

@@ -3,5 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 pub mod json_writer;
+pub mod mapped_scope;
 pub mod scope_map;
 pub mod scope_map_json;

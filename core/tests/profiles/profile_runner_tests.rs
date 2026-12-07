@@ -4,10 +4,9 @@
 
 use slug4rust::profiles::profile::Profile;
 use slug4rust::profiles::profile_runner::ProfileRunner;
+use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::report::scope_map::ScopeMap;
 use slug4rust::run::run::Run;
-use slug4rust::run::run_failure::RunFailure;
-use slug4rust::scopes::scope_key::ScopeKey;
 
 fn nested(run: &Run) {
     run.scope("outer", || run.scope_numbered("inner", 1, || ()));
@@ -33,18 +32,20 @@ fn run_of_a_profile_maps_its_scopes_in_slot_order() {
     assert_eq!(
         map,
         ScopeMap {
-            profile: "nested",
+            profile: String::from("nested"),
             seed: 2026,
             failure: None,
             scopes: vec![
-                ScopeKey {
-                    name: "outer",
-                    number: None
+                MappedScope {
+                    name: String::from("outer"),
+                    number: None,
+                    parent: None,
                 },
-                ScopeKey {
-                    name: "inner",
-                    number: Some(1)
-                }
+                MappedScope {
+                    name: String::from("inner"),
+                    number: Some(1),
+                    parent: Some(0),
+                },
             ],
         }
     );
@@ -64,12 +65,7 @@ fn run_of_a_profile_that_fails_carries_the_failure() {
 
     // Assert
     assert_eq!(
-        map.failure,
-        Some(RunFailure::ScopeReopened {
-            scope: ScopeKey {
-                name: "outer",
-                number: None
-            }
-        })
+        map.failure.as_deref(),
+        Some("scope `outer` is opened inside itself, which Callgrind would count twice")
     );
 }
