@@ -51,14 +51,19 @@ Callgrind counts the instructions the program executes under Valgrind's virtual 
   another is reported as `toolchain moved`, not as growth, and the budget is re-recorded with the bump, as the house
   re-records stingy's.
 - **Valgrind itself.** Its version is recorded beside the toolchain, for the same reason.
+- **The host's C library.** A profile target built for `linux-gnu` links the host's glibc, whose `malloc`, `free` and
+  `memcpy` run inside the counted scopes -- 0.8% to 14% of IBFT's profiles -- and differ from one glibc to the next. The
+  profile target is built for the host's linux-musl twin instead: static, its libc the Rust toolchain's own
+  (ADR-ProfileTargetIsStaticMusl). Valgrind already presents one fixed processor to every host of a capability class.
 - **The stack the program starts on.** Its arguments, its environment and the path it was started by sit on its initial
   stack, and their length moves where the stack starts, and with it how a copy into a buffer on the stack aligns:
   glibc's `memcpy` aligns its destination before its vector loop, so the same copy executes a few instructions more or
   fewer. Found in slice 5, on IBFT's first budget: recorded in one shell, checked in another whose environment was a
   few bytes longer, `hundred-blocks` moved by 26 of 281 million. So the subcommand starts every counted run alike: the
   profile target's copy, `./slug`, in its work directory, with an environment of `SLUG4RUST_PROFILE` and
-  `SLUG4RUST_REPORT` alone, the report's a name relative to it. The fixture's `copied` profile, a copy from the heap into
-  the stack at sizes from 300 to 1,300 bytes, is the validation that would catch it again.
+  `SLUG4RUST_REPORT` alone, the report's a name relative to it. The fixture's `aligned` profile, a loop as long as a stack
+  buffer sits past a 64-byte boundary, is the validation that would catch it again; musl's `memcpy`, unlike glibc's,
+  does not depend on alignment, but a project's own code may.
 
 ## 4. The crates
 
@@ -178,7 +183,8 @@ cargo slug4rust record [--package P] [--profile NAME] [--budget PATH]
 ```
 
 1. Find the package with a test target named `slug`, or the one `--package` names (`cargo metadata`).
-2. Build it: `cargo build --release --package P --test slug --message-format=json-render-diagnostics` with the
+2. Build it: `cargo build --release --package P --test slug --target <the host's linux-musl twin>
+   --message-format=json-render-diagnostics` with the
    project's own flags -- cargo takes a build's flags from one source alone, so setting `RUSTFLAGS` would drop every
    `rustflags` of the project's configuration, its portable backends' `--cfg`s among them (section 3) -- symbols kept
    (`CARGO_PROFILE_RELEASE_STRIP=none`), into a target directory of its own (`<target>/slug4rust/build`), so the profile

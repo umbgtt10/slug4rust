@@ -14,9 +14,9 @@ use slug4rust_host::profile_main::ProfileMain;
 
 static PROFILES: [Profile; 5] = [
     Profile {
-        name: "copied",
+        name: "aligned",
         seed: 2026,
-        body: copied,
+        body: aligned,
     },
     Profile {
         name: "empty",
@@ -40,13 +40,8 @@ static PROFILES: [Profile; 5] = [
     },
 ];
 
-fn copied(run: &Run) {
-    black_box(run.scope("copy", || {
-        (300..1_300)
-            .step_by(37)
-            .map(|bytes| Work::copied(black_box(bytes)))
-            .fold(0_u8, u8::wrapping_add)
-    }));
+fn aligned(run: &Run) {
+    black_box(run.scope("align", Work::aligned));
 }
 
 fn empty(_run: &Run) {}

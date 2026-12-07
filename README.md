@@ -71,7 +71,12 @@ the stack starts moves what a copy executes, so every run starts it alike.
 
 ## Usage
 
-Valgrind is required, and runs on Linux: `sudo apt install valgrind`.
+Valgrind is required, and runs on Linux: `sudo apt install valgrind`. The
+profile target is built static, for the host's musl target -- so the C library
+counted is the Rust toolchain's, never the host's -- which the toolchain needs:
+`rustup target add x86_64-unknown-linux-musl`, or the target in
+`rust-toolchain.toml`. A dependency with C code needs a C compiler that can
+target musl.
 
 ```
 cargo slug4rust report [--package P] [--profile NAME] [--format table|json]
@@ -90,7 +95,7 @@ cargo slug4rust record [--package P] [--profile NAME] [--budget PATH]
   own.
 
 The package is the one with a test target named `slug`, or the one `--package`
-names. The profile target is built in release with the project's own flags --
+names. The profile target is built in release, for musl, with the project's own flags --
 its configuration's `rustflags`, or the `RUSTFLAGS` its shell exports -- into
 `target/slug4rust/build`, so the profile build never invalidates the project's
 own. Its symbols must be in Rust's v0 mangling, rustc's default; on a toolchain
@@ -104,11 +109,14 @@ the project's rustflags.
 | 2 | unable to measure: no Valgrind, no profile target, a build that failed, a run that failed or counted differently twice, a budget that cannot be read |
 
 **Machines.** A figure is exact for one program, one compiler, one Valgrind and
-one CPU class. A run under another toolchain or Valgrind reports every figure as
-`toolchain moved` and exits 1, asking for a re-record. A machine of another CPU
-class finds its figures unbudgeted: record a budget for its class too, or build
-the profile target's CPU-dispatching crates with their portable backends, so
-every class counts alike.
+one CPU class -- and for no particular libc, the profile target being static.
+Valgrind presents one fixed processor to every host of a class, and every
+x86-64 host since 2013 or so is of one class. A run under another toolchain or
+Valgrind reports every figure as `toolchain moved` and exits 1, asking for a
+re-record. A machine of another CPU class finds its figures unbudgeted: record
+a budget for its class too, or pin the CPU-dispatching crates to their portable
+backends in `[target.x86_64-unknown-linux-musl] rustflags`, which reaches the
+profile build alone, so every class counts alike.
 
 ## Design
 

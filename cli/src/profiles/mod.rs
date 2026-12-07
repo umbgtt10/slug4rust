@@ -9,6 +9,7 @@ pub mod profile_counter;
 pub mod profile_lister;
 pub mod profile_measurer;
 pub mod profile_target;
+pub mod static_triple;
 pub mod target_finder;
 pub mod toolchain;
 pub mod toolchain_reader;

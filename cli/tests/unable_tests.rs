@@ -31,6 +31,7 @@ fn to_string_of_each_failure_says_what_could_not_be_done() {
         Unable::NotAProfileTarget(String::from("tools")),
         Unable::NoValgrind(String::from("No such file or directory")),
         Unable::NoProfileExecutable(String::from("measured")),
+        Unable::NoStaticTarget(String::from("x86_64-apple-darwin")),
         Unable::NoWorkDirectory {
             path: String::from("target/slug4rust/measured"),
             reason: String::from("permission denied"),
@@ -93,6 +94,7 @@ fn to_string_of_each_failure_says_what_could_not_be_done() {
             "package tools has no test target named slug",
             "Valgrind counts the instructions and could not be run: No such file or directory -- install it, on Debian or Ubuntu with sudo apt install valgrind",
             "cargo built no executable for the slug test target of package measured",
+            "the profiles are counted as a static musl build, and host x86_64-apple-darwin has no linux-musl twin to build one for",
             "the work directory target/slug4rust/measured could not be made: permission denied",
             "the profile target could not be copied to target/slug4rust/measured/slug: No space left on device",
             "the run wrote no target/slug4rust/measured/loop.log",

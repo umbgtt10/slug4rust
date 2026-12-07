@@ -9,16 +9,15 @@ use std::hint::black_box;
 pub struct Work;
 
 impl Work {
-    // Bytes copied from the heap into a buffer on the stack: where the stack
-    // starts decides how the copy aligns, and so how many instructions it
-    // executes.
+    // A loop as long as a buffer on the stack sits past a 64-byte boundary:
+    // work that depends on where the stack starts, as a copy's alignment
+    // prologue or a vector loop's does.
     #[inline(never)]
     #[must_use]
-    pub fn copied(bytes: usize) -> u8 {
-        let source = vec![7_u8; bytes];
-        let mut stack = [0_u8; 4096];
-        stack[..bytes].copy_from_slice(&source);
-        black_box(&stack)[bytes - 1]
+    pub fn aligned() -> u64 {
+        let buffer = black_box([0_u8; 64]);
+        let offset = black_box(&buffer).as_ptr().addr() % 64;
+        Self::summed(offset as u64)
     }
 
     #[inline(never)]

@@ -12,6 +12,8 @@ use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::work_paths::WorkPaths;
 use slug4rust_cli::unable::Unable;
 
+const MUSL: &str = "x86_64-unknown-linux-musl";
+
 fn target() -> ProfileTarget {
     ProfileTarget {
         package: String::from("measured"),
@@ -28,14 +30,15 @@ fn build_of_a_profile_target_is_its_slug_executable() {
         FakeCommandRunner::new(&store).answering("cargo build", Some(0), &build_messages());
 
     // Act
-    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()));
+    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()), MUSL);
 
     // Assert
     assert_eq!(built, Ok(String::from(EXECUTABLE)));
 }
 
 #[test]
-fn build_runs_cargo_with_the_project_s_own_flags_into_a_target_directory_of_its_own() {
+fn build_runs_cargo_for_the_static_triple_with_the_project_s_own_flags_into_a_target_directory_of_its_own()
+ {
     // Arrange
     let store = FakeFileStore::new();
     let runner =
@@ -43,7 +46,7 @@ fn build_runs_cargo_with_the_project_s_own_flags_into_a_target_directory_of_its_
     let paths = WorkPaths::new(&target());
 
     // Act
-    let _ = ProfileBuilder::new(&runner).build(&target(), &paths);
+    let _ = ProfileBuilder::new(&runner).build(&target(), &paths, MUSL);
 
     // Assert
     assert_eq!(
@@ -57,6 +60,8 @@ fn build_runs_cargo_with_the_project_s_own_flags_into_a_target_directory_of_its_
                 "measured",
                 "--test",
                 "slug",
+                "--target",
+                MUSL,
                 "--target-dir",
                 &paths.build(),
                 "--message-format=json-render-diagnostics",
@@ -81,13 +86,15 @@ fn build_that_fails_is_unable() {
     let runner = FakeCommandRunner::new(&store).answering("cargo build", Some(101), "");
 
     // Act
-    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()));
+    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()), MUSL);
 
     // Assert
     assert_eq!(
         built,
         Err(Unable::Failed {
-            command: String::from("cargo build --release --package measured --test slug"),
+            command: String::from(
+                "cargo build --release --package measured --test slug --target x86_64-unknown-linux-musl"
+            ),
             code: Some(101),
         })
     );
@@ -101,7 +108,7 @@ fn build_that_names_no_slug_executable_is_unable() {
     let runner = FakeCommandRunner::new(&store).answering("cargo build", Some(0), &messages);
 
     // Act
-    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()));
+    let built = ProfileBuilder::new(&runner).build(&target(), &WorkPaths::new(&target()), MUSL);
 
     // Assert
     assert_eq!(
