@@ -9,6 +9,18 @@ use std::hint::black_box;
 pub struct Work;
 
 impl Work {
+    // Bytes copied from the heap into a buffer on the stack: where the stack
+    // starts decides how the copy aligns, and so how many instructions it
+    // executes.
+    #[inline(never)]
+    #[must_use]
+    pub fn copied(bytes: usize) -> u8 {
+        let source = vec![7_u8; bytes];
+        let mut stack = [0_u8; 4096];
+        stack[..bytes].copy_from_slice(&source);
+        black_box(&stack)[bytes - 1]
+    }
+
     #[inline(never)]
     #[must_use]
     pub fn summed(rounds: u64) -> u64 {

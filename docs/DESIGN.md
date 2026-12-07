@@ -51,6 +51,14 @@ Callgrind counts the instructions the program executes under Valgrind's virtual 
   another is reported as `toolchain moved`, not as growth, and the budget is re-recorded with the bump, as the house
   re-records stingy's.
 - **Valgrind itself.** Its version is recorded beside the toolchain, for the same reason.
+- **The stack the program starts on.** Its arguments, its environment and the path it was started by sit on its initial
+  stack, and their length moves where the stack starts, and with it how a copy into a buffer on the stack aligns:
+  glibc's `memcpy` aligns its destination before its vector loop, so the same copy executes a few instructions more or
+  fewer. Found in slice 5, on IBFT's first budget: recorded in one shell, checked in another whose environment was a
+  few bytes longer, `hundred-blocks` moved by 26 of 281 million. So the subcommand starts every counted run alike: the
+  profile target's copy, `./slug`, in its work directory, with an environment of `SLUG4RUST_PROFILE` and
+  `SLUG4RUST_REPORT` alone, the report's a name relative to it. The fixture's `copied` profile, a copy from the heap into
+  the stack at sizes from 300 to 1,300 bytes, is the validation that would catch it again.
 
 ## 4. The crates
 
@@ -265,3 +273,7 @@ Instructions on the host are not the boards' cycles. Two paths, decided with the
 3. **Valgrind on the second laptop and in CI.** Callgrind must be installed wherever the gate runs; on Windows and macOS
    (CI's other legs) it does not exist, and the gate there says so and measures nothing, as stingy4rust's gate is held
    to one target in IBFT today.
+4. **The project's own `rustflags`.** The profile build sets `RUSTFLAGS`, which replaces whatever `build.rustflags` a
+   project's `.cargo/config.toml` sets -- so the portable-backend `--cfg`s of section 3 are lost unless the project puts
+   them in `RUSTFLAGS` itself. The build should add its two flags to the project's, through `--config`, rather than
+   replace them. Found in slice 5.

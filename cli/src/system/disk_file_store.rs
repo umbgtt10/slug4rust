@@ -2,6 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use std::fs::copy;
 use std::fs::create_dir_all;
 use std::fs::read_to_string;
 use std::fs::remove_file;
@@ -29,6 +30,10 @@ impl DiskFileStore {
 }
 
 impl FileStore for DiskFileStore {
+    fn copy(&self, from: &str, to: &str) -> Result<(), StoreFailure> {
+        copy(from, to).map(drop).map_err(Self::failed(from))
+    }
+
     fn create_directory(&self, path: &str) -> Result<(), StoreFailure> {
         create_dir_all(path).map_err(Self::failed(path))
     }

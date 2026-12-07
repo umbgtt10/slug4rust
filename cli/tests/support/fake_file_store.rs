@@ -7,10 +7,11 @@ use slug4rust_cli::ports::store_failure::StoreFailure;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-// Files held in memory, by path, and the directories made; one that refuses
-// every write if asked to.
+// Files held in memory, by path, and the copies and directories made; one
+// that refuses every write if asked to.
 pub struct FakeFileStore {
     files: RefCell<BTreeMap<String, String>>,
+    copies: RefCell<Vec<(String, String)>>,
     directories: RefCell<Vec<String>>,
     refuses_writes: bool,
 }
@@ -19,6 +20,7 @@ impl FakeFileStore {
     pub const fn new() -> Self {
         Self {
             files: RefCell::new(BTreeMap::new()),
+            copies: RefCell::new(Vec::new()),
             directories: RefCell::new(Vec::new()),
             refuses_writes: false,
         }
@@ -34,6 +36,10 @@ impl FakeFileStore {
             .borrow_mut()
             .insert(String::from(path), String::from(text));
         self
+    }
+
+    pub fn copies(&self) -> Vec<(String, String)> {
+        self.copies.borrow().clone()
     }
 
     pub fn directories(&self) -> Vec<String> {
@@ -52,6 +58,13 @@ impl FakeFileStore {
 }
 
 impl FileStore for FakeFileStore {
+    fn copy(&self, from: &str, to: &str) -> Result<(), StoreFailure> {
+        self.copies
+            .borrow_mut()
+            .push((String::from(from), String::from(to)));
+        Ok(())
+    }
+
     fn create_directory(&self, path: &str) -> Result<(), StoreFailure> {
         self.directories.borrow_mut().push(String::from(path));
         Ok(())

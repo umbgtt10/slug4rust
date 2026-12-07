@@ -14,6 +14,37 @@ fn path_in(scratch: &TempDir, name: &str) -> String {
 }
 
 #[test]
+fn copy_of_a_file_makes_another_with_its_bytes() {
+    // Arrange
+    let scratch = TempDir::new().expect("a scratch directory");
+    let from = path_in(&scratch, "slug-0123");
+    let to = path_in(&scratch, "slug");
+    write(&from, "\x7fELF").expect("a file");
+
+    // Act
+    let copied = DiskFileStore.copy(&from, &to);
+
+    // Assert
+    assert_eq!(copied, Ok(()));
+    assert_eq!(read_to_string(&to).expect("the copy"), "\x7fELF");
+}
+
+#[test]
+fn copy_of_a_file_not_there_fails_naming_it() {
+    // Arrange
+    let scratch = TempDir::new().expect("a scratch directory");
+    let from = path_in(&scratch, "slug-0123");
+
+    // Act
+    let copied = DiskFileStore.copy(&from, &path_in(&scratch, "slug"));
+
+    // Assert
+    let failure = copied.expect_err("there is nothing to copy");
+    assert_eq!(failure.path, from);
+    assert_ne!(failure.reason, "");
+}
+
+#[test]
 fn create_directory_makes_it_and_the_directories_above_it() {
     // Arrange
     let scratch = TempDir::new().expect("a scratch directory");

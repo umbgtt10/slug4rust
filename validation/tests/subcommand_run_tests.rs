@@ -62,7 +62,7 @@ fn in_fixture_check_against_the_budget_just_recorded_exits_0() {
     assert_eq!(run.exit_code(), Some(0), "{}", run.stderr());
     assert!(
         run.stdout().ends_with(
-            "\n20 within, 0 gains, 0 over, 0 unbudgeted, 0 missing, 0 toolchain moved\n"
+            "\n24 within, 0 gains, 0 over, 0 unbudgeted, 0 missing, 0 toolchain moved\n"
         ),
         "{}",
         run.stdout()
@@ -155,7 +155,7 @@ fn in_fixture_check_under_another_toolchain_exits_1_toolchain_moved() {
     assert_eq!(run.exit_code(), Some(1), "{}", run.stderr());
     assert!(
         run.stdout().ends_with(
-            "\n0 within, 0 gains, 0 over, 0 unbudgeted, 0 missing, 20 toolchain moved\n\
+            "\n0 within, 0 gains, 0 over, 0 unbudgeted, 0 missing, 24 toolchain moved\n\
              the toolchain or Valgrind moved since the budget was recorded; record it again: cargo slug4rust record\n"
         ),
         "{}",
@@ -180,6 +180,35 @@ fn in_fixture_check_with_a_budget_that_cannot_be_read_exits_2() {
         )),
         "{}",
         run.stderr()
+    );
+}
+
+// The stack a program starts on holds its environment, and where it starts
+// decides how a copy into it aligns: counted under any environment, `copied`
+// executes what it executes under none.
+#[test]
+fn in_fixture_padded_report_counts_what_an_unpadded_one_does() {
+    // Arrange
+    let unpadded =
+        SubcommandRun::in_fixture(&["report", "--profile", "copied", "--format", "json"]);
+
+    // Act
+    let padded: Vec<SubcommandRun> = [16, 48, 80]
+        .map(|padding| {
+            SubcommandRun::in_fixture_padded(
+                &["report", "--profile", "copied", "--format", "json"],
+                padding,
+            )
+        })
+        .into_iter()
+        .collect();
+
+    // Assert
+    let copy = |run: &SubcommandRun| run.figure("copied", "scopes.copy.instructions");
+    assert!(copy(&unpadded).is_some(), "{}", unpadded.stderr());
+    assert_eq!(
+        padded.iter().map(copy).collect::<Vec<Option<u64>>>(),
+        vec![copy(&unpadded); 3]
     );
 }
 

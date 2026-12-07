@@ -34,12 +34,12 @@ pub struct SubcommandRun {
 impl SubcommandRun {
     #[must_use]
     pub fn in_broken(arguments: &[&str]) -> Self {
-        Self::run(&Self::fixture().join("broken"), arguments, None)
+        Self::run(&Self::fixture().join("broken"), arguments, Vec::new())
     }
 
     #[must_use]
     pub fn in_fixture(arguments: &[&str]) -> Self {
-        Self::run(&Self::fixture(), arguments, None)
+        Self::run(&Self::fixture(), arguments, Vec::new())
     }
 
     #[must_use]
@@ -48,19 +48,32 @@ impl SubcommandRun {
         let tools = cargo
             .parent()
             .map_or_else(OsString::new, |directory| directory.as_os_str().to_owned());
-        Self::run(&Self::fixture(), arguments, Some(tools))
+        Self::run(
+            &Self::fixture(),
+            arguments,
+            vec![(OsString::from("PATH"), tools)],
+        )
     }
 
-    fn run(directory: &Path, arguments: &[&str], path: Option<OsString>) -> Self {
+    // A run whose environment carries one more variable, `padding` bytes
+    // long, as another shell's or another machine's would.
+    #[must_use]
+    pub fn in_fixture_padded(arguments: &[&str], padding: usize) -> Self {
+        let variable = (
+            OsString::from("SLUG4RUST_PADDING"),
+            OsString::from("x".repeat(padding)),
+        );
+        Self::run(&Self::fixture(), arguments, vec![variable])
+    }
+
+    fn run(directory: &Path, arguments: &[&str], variables: Vec<(OsString, OsString)>) -> Self {
         let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
         let mut command = Command::new(Self::binary());
         command
             .arg("slug4rust")
             .args(arguments)
             .current_dir(directory);
-        if let Some(path) = path {
-            command.env("PATH", path);
-        }
+        command.envs(variables);
         let output = command.output().expect("the built subcommand starts");
         Self {
             stdout: String::from_utf8_lossy(&output.stdout).into_owned(),

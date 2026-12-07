@@ -65,6 +65,9 @@ fn main() -> ExitCode {
 ```
 
 A profile runs on one thread; a scope already open is not opened inside itself.
+Counted, it runs in slug4rust's work directory under the target directory,
+with an environment of `SLUG4RUST_PROFILE` and `SLUG4RUST_REPORT` alone: where
+the stack starts moves what a copy executes, so every run starts it alike.
 
 ## Usage
 

@@ -47,7 +47,7 @@ fn recorded_holds_every_profile_of_the_fixture_under_one_class() {
     assert_eq!(classes.len(), 1);
     let mut names: Vec<&String> = classes[0].as_object().expect("profiles").keys().collect();
     names.sort();
-    assert_eq!(names, ["empty", "loop", "nested", "numbered"]);
+    assert_eq!(names, ["copied", "empty", "loop", "nested", "numbered"]);
     assert_eq!(
         classes[0]["loop"]["valgrind"]
             .as_str()

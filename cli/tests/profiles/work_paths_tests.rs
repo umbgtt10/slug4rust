@@ -59,6 +59,7 @@ fn files_of_a_profile_are_named_after_it_in_the_directory() {
     // Act
     let files = [
         paths.costs("loop"),
+        paths.executable(),
         paths.log("loop"),
         paths.profiles(),
         paths.scope_map("loop"),
@@ -69,11 +70,25 @@ fn files_of_a_profile_are_named_after_it_in_the_directory() {
         files,
         [
             work_path("loop.callgrind"),
+            work_path("slug"),
             work_path("loop.log"),
             work_path("profiles.json"),
             work_path("loop.json"),
         ]
     );
+}
+
+#[test]
+fn report_name_of_a_profile_is_its_scope_map_s_name_in_the_directory() {
+    // Arrange
+    let paths = paths();
+
+    // Act
+    let name = paths.report_name("loop");
+
+    // Assert
+    assert_eq!(name, "loop.json");
+    assert_eq!(paths.scope_map("loop"), work_path(&name));
 }
 
 #[test]
