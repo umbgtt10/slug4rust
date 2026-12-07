@@ -12,11 +12,11 @@ dependencies = [
 
 [[package]]
 name = "slug4rust-core"
-version = "0.1.1"
+version = "0.1.2"
 
 [[package]]
 name = "slug4rust-host"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "slug4rust-core",
 ]
