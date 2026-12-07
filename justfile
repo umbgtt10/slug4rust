@@ -35,8 +35,8 @@ stage1:
     cargo test --workspace
 
 # The technology-free core, house rules,
-# dependencies, duplication, CRAP, mirrored tests, file risk and the licences and
-# advisories of the dependencies, run in that order.
+# dependencies, duplication, CRAP, mirrored tests, file risk, the licences and
+# advisories of the dependencies, and the fixture's own budget, run in that order.
 # The core's gate runs first because its fix moves code between crates; stern
 # runs second because its corrections are renames, file moves and directory
 # splits: a layout it is about to reject is one the others would have measured

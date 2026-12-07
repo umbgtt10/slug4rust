@@ -63,9 +63,12 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 | `cargo twin4rust` | does every source file have a mirrored test file |
 | `cargo iceberg4rust` | is any file's private implementation risk too high |
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
+| own budget | does this checkout's subcommand hold the fixture to `fixture/slug4rust-budget.json` |
 
-Valgrind is needed for the validation and, from slice 4, the own budget:
-`sudo apt install valgrind`.
+Valgrind is needed for the validation and the own budget:
+`sudo apt install valgrind`. The validation is compiled on Linux alone. The own
+budget runs on Linux outside CI: a CI runner's Valgrind and CPU class are not
+the budget's, so there it is left out, its line in the stage saying why.
 
 ### Every commit carries core's scores
 

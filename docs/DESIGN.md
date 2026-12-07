@@ -122,6 +122,14 @@ that takes the step as a closure; section 10.
 **Outside every scope** is a figure too: the profile's total less what its outermost scopes executed -- the harness's
 own work, the world's setup.
 
+**What a scope costs.** The trampoline's call, a `black_box` and its return are the scope's own: 27 instructions around
+the fixture's loop, 28 where the body captures its number. Opening the scope -- its slot looked up, the open slots and
+the parents checked and kept -- runs before the trampoline is entered, in whatever encloses it: about 255 instructions an
+opening, in the enclosing scope's own figure or outside every scope (slice 4's fixture budget: `nested`'s outer scope
+owns 5,280 = 5,027 for its loop + 253 for opening `inner`; `numbered` pays 258 outside for each opening after its
+first, whose first-use allocations make it about 780). It is the same on every run, so no budget moves with it; a scope
+opened in a hot loop shows in its parent's own figure.
+
 ## 6. Runs and profiles
 
 As stingy4rust: a project keeps its profiles in a test target of its own, here named **`slug`**, with no harness
@@ -213,7 +221,11 @@ The house's: stage 1 (fmt, clippy pedantic + nursery with `-D warnings`, tests, 
 crap4rust, twin4rust, iceberg4rust, cargo-deny), TDD, one struct per file, mirrored tests. The core is technology-free:
 `alloc` only. A fixture workspace with a `slug` target of its own -- profiles whose instruction counts are known by
 construction (a loop of N additions; a scope inside a scope) -- is the validation's subject, run under Valgrind by a
-validation package stage 2 runs, and a budget for it is slug4rust's own gate, as stingy4rust keeps one.
+validation package stage 1 runs, and a budget for it is slug4rust's own gate, as stingy4rust keeps one -- last in stage
+2, and only where the budget can hold: on Linux, outside CI. Off Linux, Valgrind does not run; on a CI runner,
+Valgrind's version and the CPU class it presents are not the ones the budget was recorded under, and every figure
+would read as the toolchain moved. Elsewhere the gate is left out, its line in the stage saying why. A house machine of
+another CPU class gets an entry of its own in the budget, recorded there at the owner's word.
 
 ## 10. The first consumer: IBFT
 
