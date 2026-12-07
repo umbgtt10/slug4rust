@@ -33,27 +33,15 @@ fn label_off_linux_says_why_it_is_left_out() {
     );
 }
 
-// A CI runner presents the CPU class the budget was recorded under and runs
-// the same Valgrind: on 2026-12-07 GitHub's ubuntu-latest counted every one
-// of the fixture's figures as the owner's laptop recorded it.
+// On Linux the gate runs, CI included: a CI runner presents the CPU class the
+// budget was recorded under and runs the same Valgrind -- on 2026-12-07
+// GitHub's ubuntu-latest counted every one of the fixture's figures as the
+// owner's laptop had.
 #[test]
-fn label_on_a_ci_runner_names_the_own_budget_gate() {
+fn label_on_linux_names_the_own_budget_gate() {
     // Arrange
     let runner = FakeDirectoryRunner::new();
-    let machine = FakeMachine::new("linux").with("CI", "true");
-
-    // Act
-    let label = gate(&runner, &machine).label();
-
-    // Assert
-    assert_eq!(label, "Own budget");
-}
-
-#[test]
-fn label_on_linux_outside_ci_names_the_own_budget_gate() {
-    // Arrange
-    let runner = FakeDirectoryRunner::new();
-    let machine = FakeMachine::new("linux").with("CI", "");
+    let machine = FakeMachine::new("linux");
 
     // Act
     let label = gate(&runner, &machine).label();
