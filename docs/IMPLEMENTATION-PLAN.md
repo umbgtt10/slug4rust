@@ -105,8 +105,8 @@ the fixture never meets them.
 The fixture's profiles: `empty` (no scopes), `loop` (a loop of known length in a scope), `nested` (a scope in a scope),
 `numbered` (one name, three numbers); `reopened` and `wandering` in `fixture/broken`. Their budget recorded by the
 tool, reviewed against the counts the profiles are built to have; xtask's own-budget gate, last in stage 2, run on Linux
-outside CI and elsewhere left out by name (the owner's decision of 2026-12-07: a CI runner's Valgrind and CPU class
-are not the budget's).
+and elsewhere left out by name. It was left out on CI too, until a runner counted the static build's figures exactly
+as the laptop had (the owner's decision of 2026-12-07).
 README's usage. **Release 0.1.0** at the owner's word.
 
 ### Slice 5 -- IBFT

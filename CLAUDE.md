@@ -66,9 +66,10 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 | own budget | does this checkout's subcommand hold the fixture to `fixture/slug4rust-budget.json` |
 
 Valgrind is needed for the validation and the own budget:
-`sudo apt install valgrind`. The validation is compiled on Linux alone. The own
-budget runs on Linux outside CI: a CI runner's Valgrind and CPU class are not
-the budget's, so there it is left out, its line in the stage saying why.
+`sudo apt install valgrind`. The validation is compiled on Linux alone, and the
+own budget runs on Linux, CI included; elsewhere it is left out, its line in
+the stage saying why. A runner whose Valgrind moves reads `toolchain moved`
+until the budget is re-recorded, as a toolchain bump does.
 
 ### Every commit carries core's scores
 

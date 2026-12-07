@@ -17,10 +17,10 @@ const OVER: i32 = 1;
 // fixture's workspace as a user would run it. A figure that moved fails
 // naming the budget; any other end is serge4rust's CouldNotRun.
 //
-// Where the budget cannot hold it is left out, and its label says why: off
-// Linux, Valgrind does not run; on a CI runner, Valgrind's version and the CPU
-// class it presents are not the ones the budget was recorded under, and every
-// figure would read as the toolchain moved.
+// Off Linux, where Valgrind does not run, it is left out, and its label says
+// why. A CI runner is held to the budget like any machine: GitHub's
+// ubuntu-latest presented the CPU class the budget was recorded under, ran the
+// same Valgrind, and counted every figure as the owner's laptop had.
 pub struct OwnBudgetGate<'a> {
     runner: &'a dyn DirectoryRunner,
     machine: &'a dyn Machine,
@@ -47,13 +47,7 @@ impl<'a> OwnBudgetGate<'a> {
     // Why the gate is not run here, if it is not.
     fn left_out(&self) -> Option<String> {
         let operating_system = self.machine.operating_system();
-        if operating_system != LINUX {
-            return Some(format!("Valgrind does not run on {operating_system}"));
-        }
-        self.machine
-            .variable("CI")
-            .is_some_and(|ci| !ci.is_empty())
-            .then(|| String::from("a CI runner's Valgrind and CPU class are not the budget's"))
+        (operating_system != LINUX).then(|| format!("Valgrind does not run on {operating_system}"))
     }
 }
 
