@@ -78,6 +78,22 @@ fn target() -> ProfileTarget {
 }
 
 #[test]
+fn measure_copies_the_built_profile_target_into_the_work_directory() {
+    // Arrange
+    let store = FakeFileStore::new();
+    let runner = runner(&store, &[4_000]);
+
+    // Act
+    let _ = ProfileMeasurer::new(&runner, &store).measure(&target(), None, None);
+
+    // Assert
+    assert_eq!(
+        store.copies(),
+        vec![(String::from(EXECUTABLE), work_path("slug"))]
+    );
+}
+
+#[test]
 fn measure_for_a_report_counts_each_profile_once_under_its_conditions() {
     // Arrange
     let store = FakeFileStore::new();

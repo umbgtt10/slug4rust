@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- A figure no longer moves with the shell it is counted from. The program's
+  arguments, environment and path sit on its initial stack, and their length
+  moved how `memcpy` aligned copies into the stack: IBFT's `hundred-blocks`,
+  recorded in one shell and checked in another, moved by 26 of 281 million
+  instructions. Every counted run now starts alike: the profile target's copy,
+  `./slug`, in the work directory, with `SLUG4RUST_PROFILE` and
+  `SLUG4RUST_REPORT` its only environment.
+
 ## [0.1.0] - 2026-12-07
 
 The host tool: a project's load profiles counted under Valgrind's Callgrind,

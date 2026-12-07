@@ -6,9 +6,12 @@ use std::path::Path;
 
 use crate::profiles::profile_target::ProfileTarget;
 
+const EXECUTABLE: &str = "slug";
+
 // Where the subcommand works for one package, under cargo's target directory:
 // a target directory of its own to build in, so the profile build's flags
-// never invalidate the project's own build, and per profile the scope map,
+// never invalidate the project's own build; the profile target's copy, `slug`,
+// which every counted run starts from; and per profile the scope map,
 // Callgrind's output and Valgrind's log.
 pub struct WorkPaths {
     root: String,
@@ -43,6 +46,11 @@ impl WorkPaths {
     }
 
     #[must_use]
+    pub fn executable(&self) -> String {
+        self.file(EXECUTABLE)
+    }
+
+    #[must_use]
     pub fn log(&self, profile: &str) -> String {
         self.file(&format!("{profile}.log"))
     }
@@ -53,13 +61,18 @@ impl WorkPaths {
     }
 
     #[must_use]
+    pub fn report_name(&self, profile: &str) -> String {
+        format!("{profile}.json")
+    }
+
+    #[must_use]
     pub fn root(&self) -> String {
         self.root.clone()
     }
 
     #[must_use]
     pub fn scope_map(&self, profile: &str) -> String {
-        self.file(&format!("{profile}.json"))
+        self.file(&self.report_name(profile))
     }
 
     fn file(&self, name: &str) -> String {

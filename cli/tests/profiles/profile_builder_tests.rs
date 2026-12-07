@@ -75,6 +75,7 @@ fn build_runs_cargo_with_v0_symbols_into_a_target_directory_of_its_own() {
                 ),
             ],
             shows_errors: true,
+            clears_environment: false,
         }]
     );
 }

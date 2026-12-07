@@ -54,12 +54,18 @@ impl<'a> ProfileMeasurer<'a> {
                 reason: failure.reason,
             })?;
         let executable = ProfileBuilder::new(self.runner).build(target, &paths)?;
+        self.files
+            .copy(&executable, &paths.executable())
+            .map_err(|failure| Unable::NotCopied {
+                path: paths.executable(),
+                reason: failure.reason,
+            })?;
         let names =
             ProfileLister::new(self.runner, self.files).list(&paths, &executable, profile)?;
         let callgrind = ProfileCounter::new(self.runner, self.files);
         let counted = names
             .iter()
-            .map(|name| callgrind.count(&paths, &executable, name))
+            .map(|name| callgrind.count(&paths, name))
             .collect::<Result<Vec<CountedProfile>, Unable>>()?;
         let measuring = MeasuringTarget {
             triple: toolchain.triple,
@@ -72,7 +78,7 @@ impl<'a> ProfileMeasurer<'a> {
             .iter()
             .filter(|first| budget.is_some_and(|budget| Self::is_new(budget, &measuring, first)))
         {
-            Self::agreed(first, &callgrind.count(&paths, &executable, &first.name)?)?;
+            Self::agreed(first, &callgrind.count(&paths, &first.name)?)?;
         }
         let conditions = Conditions {
             toolchain: toolchain.version,

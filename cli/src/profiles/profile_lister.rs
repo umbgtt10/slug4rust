@@ -48,6 +48,7 @@ impl<'a> ProfileLister<'a> {
                 directory: Some(paths.root()),
                 environment,
                 shows_errors: true,
+                clears_environment: false,
             })?
             .code;
         let failed = Unable::Failed {

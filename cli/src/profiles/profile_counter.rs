@@ -15,6 +15,7 @@ use crate::profiles::counted_profile::CountedProfile;
 use crate::profiles::work_paths::WorkPaths;
 use crate::unable::Unable;
 
+const EXECUTABLE: &str = "./slug";
 const HWCAPS: &str = "Arch and hwcaps: ";
 const PROFILE: &str = "SLUG4RUST_PROFILE";
 const REPORT: &str = "SLUG4RUST_REPORT";
@@ -24,6 +25,13 @@ const REPORT: &str = "SLUG4RUST_REPORT";
 // of its own so the profile's own errors still show; then the CPU class read
 // from the log, and the scope map and Callgrind's costs joined into figures.
 // What an earlier run left is removed first.
+//
+// The program starts from the same stack on every machine and in every shell:
+// its arguments, its environment and its path sit on that stack, and their
+// length moves its alignment, and with it what alignment-dependent code such as
+// `memcpy` executes. So it runs as `./slug`, the profile target's copy, in the
+// work directory, with an environment of its two variables alone, the report's
+// a name relative to it.
 pub struct ProfileCounter<'a> {
     runner: &'a dyn CommandRunner,
     files: &'a dyn FileStore,
@@ -35,12 +43,7 @@ impl<'a> ProfileCounter<'a> {
         Self { runner, files }
     }
 
-    pub fn count(
-        &self,
-        paths: &WorkPaths,
-        executable: &str,
-        profile: &str,
-    ) -> Result<CountedProfile, Unable> {
+    pub fn count(&self, paths: &WorkPaths, profile: &str) -> Result<CountedProfile, Unable> {
         let (map, costs, log) = (
             paths.scope_map(profile),
             paths.costs(profile),
@@ -49,13 +52,10 @@ impl<'a> ProfileCounter<'a> {
         for path in [&map, &costs, &log] {
             self.files.remove(path).map_err(Self::unreadable)?;
         }
-        let code = self
-            .runner
-            .run(&Self::invocation(paths, executable, profile))?
-            .code;
+        let code = self.runner.run(&Self::invocation(paths, profile))?.code;
         if code != Some(0) {
             return Err(Unable::Failed {
-                command: format!("valgrind --tool=callgrind {executable} (profile {profile})"),
+                command: format!("valgrind --tool=callgrind {EXECUTABLE} (profile {profile})"),
                 code,
             });
         }
@@ -95,7 +95,7 @@ impl<'a> ProfileCounter<'a> {
             .map(|class| String::from(class.trim()))
     }
 
-    fn invocation(paths: &WorkPaths, executable: &str, profile: &str) -> Invocation {
+    fn invocation(paths: &WorkPaths, profile: &str) -> Invocation {
         Invocation {
             program: String::from("valgrind"),
             arguments: vec![
@@ -107,14 +107,15 @@ impl<'a> ProfileCounter<'a> {
                 String::from("--compress-strings=no"),
                 String::from("--compress-pos=no"),
                 format!("--callgrind-out-file={}", paths.costs(profile)),
-                String::from(executable),
+                String::from(EXECUTABLE),
             ],
-            directory: Some(paths.root()),
+            directory: Some(paths.directory()),
             environment: vec![
                 (String::from(PROFILE), String::from(profile)),
-                (String::from(REPORT), paths.scope_map(profile)),
+                (String::from(REPORT), paths.report_name(profile)),
             ],
             shows_errors: true,
+            clears_environment: true,
         }
     }
 

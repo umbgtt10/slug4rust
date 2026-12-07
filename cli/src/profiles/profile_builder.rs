@@ -53,6 +53,7 @@ impl<'a> ProfileBuilder<'a> {
                 ),
             ],
             shows_errors: true,
+            clears_environment: false,
         })?;
         if output.code != Some(0) {
             return Err(Unable::Failed {

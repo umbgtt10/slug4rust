@@ -29,6 +29,7 @@ impl<'a> ToolchainReader<'a> {
             directory: Some(String::from(directory)),
             environment: Vec::new(),
             shows_errors: false,
+            clears_environment: false,
         })?;
         if output.code != Some(0) {
             return Err(Unable::Failed {

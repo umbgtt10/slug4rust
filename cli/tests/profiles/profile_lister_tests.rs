@@ -96,6 +96,7 @@ fn list_of_one_profile_runs_it_alone_natively_in_the_workspace() {
                 (String::from("SLUG4RUST_PROFILE"), String::from("loop")),
             ],
             shows_errors: true,
+            clears_environment: false,
         }]
     );
 }

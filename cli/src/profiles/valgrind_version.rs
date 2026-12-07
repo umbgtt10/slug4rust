@@ -27,6 +27,7 @@ impl<'a> ValgrindVersion<'a> {
                 directory: None,
                 environment: Vec::new(),
                 shows_errors: false,
+                clears_environment: false,
             })
             .map_err(|unable| match unable {
                 Unable::Launch { reason, .. } => Unable::NoValgrind(reason),

@@ -35,6 +35,10 @@ fn to_string_of_each_failure_says_what_could_not_be_done() {
             path: String::from("target/slug4rust/measured"),
             reason: String::from("permission denied"),
         },
+        Unable::NotCopied {
+            path: String::from("target/slug4rust/measured/slug"),
+            reason: String::from("No space left on device"),
+        },
         Unable::NotWritten(String::from("target/slug4rust/measured/loop.log")),
         Unable::NoCpuClass(String::from("loop")),
         Unable::UnreadableCosts {
@@ -90,6 +94,7 @@ fn to_string_of_each_failure_says_what_could_not_be_done() {
             "Valgrind counts the instructions and could not be run: No such file or directory -- install it, on Debian or Ubuntu with sudo apt install valgrind",
             "cargo built no executable for the slug test target of package measured",
             "the work directory target/slug4rust/measured could not be made: permission denied",
+            "the profile target could not be copied to target/slug4rust/measured/slug: No space left on device",
             "the run wrote no target/slug4rust/measured/loop.log",
             "Valgrind's log for profile loop names no CPU class: it has no `Arch and hwcaps` line",
             "Callgrind's output for profile loop could not be read: its events name no `Ir`",

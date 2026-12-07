@@ -17,6 +17,10 @@ pub enum Unable {
         path: String,
         reason: String,
     },
+    NotCopied {
+        path: String,
+        reason: String,
+    },
     NotWritten(String),
     NoCpuClass(String),
     UnreadableCosts {
@@ -82,6 +86,10 @@ impl fmt::Display for Unable {
             Self::NoWorkDirectory { path, reason } => write!(
                 formatter,
                 "the work directory {path} could not be made: {reason}"
+            ),
+            Self::NotCopied { path, reason } => write!(
+                formatter,
+                "the profile target could not be copied to {path}: {reason}"
             ),
             Self::NotWritten(path) => write!(formatter, "the run wrote no {path}"),
             Self::NoCpuClass(profile) => write!(

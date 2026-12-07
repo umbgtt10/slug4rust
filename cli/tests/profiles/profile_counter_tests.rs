@@ -5,7 +5,6 @@
 use crate::support::fake_command_runner::FakeCommandRunner;
 use crate::support::fake_file_store::FakeFileStore;
 use crate::support::sample::CPU_CLASS;
-use crate::support::sample::EXECUTABLE;
 use crate::support::sample::counted;
 use crate::support::sample::work_path;
 use slug4rust::figures::figure::Figure;
@@ -15,6 +14,7 @@ use slug4rust_cli::profiles::profile_counter::ProfileCounter;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::work_paths::WorkPaths;
 use slug4rust_cli::unable::Unable;
+use std::path::Path;
 
 fn figure(path: &str, value: u64) -> Figure {
     Figure {
@@ -45,6 +45,14 @@ fn replacing(path: &str, text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+fn work_directory() -> String {
+    Path::new("/w/target")
+        .join("slug4rust")
+        .join("measured")
+        .to_string_lossy()
+        .into_owned()
+}
+
 #[test]
 fn count_of_a_log_naming_no_cpu_class_is_unable() {
     // Arrange
@@ -55,7 +63,7 @@ fn count_of_a_log_naming_no_cpu_class_is_unable() {
         .writing("valgrind -v", &replacing(&log, "==7== Callgrind\n"));
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(count, Err(Unable::NoCpuClass(String::from("loop"))));
@@ -74,7 +82,7 @@ fn count_of_a_map_whose_scope_was_not_counted_is_unable() {
         );
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(
@@ -95,7 +103,7 @@ fn count_of_a_profile_is_its_figures_and_the_cpu_class_valgrind_named() {
         .writing("valgrind -v", &counted("loop", 4_000));
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(
@@ -120,13 +128,13 @@ fn count_of_a_run_under_valgrind_that_fails_is_unable() {
     let runner = FakeCommandRunner::new(&store).answering("valgrind -v", Some(1), "");
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(
         count,
         Err(Unable::Failed {
-            command: format!("valgrind --tool=callgrind {EXECUTABLE} (profile loop)"),
+            command: String::from("valgrind --tool=callgrind ./slug (profile loop)"),
             code: Some(1),
         })
     );
@@ -142,7 +150,7 @@ fn count_of_callgrind_output_that_cannot_be_read_is_unable() {
         .writing("valgrind -v", &replacing(&costs, "events: Ir\nfn=f\n0 x\n"));
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(
@@ -164,14 +172,14 @@ fn count_removes_what_an_earlier_run_left() {
     let runner = FakeCommandRunner::new(&store).answering("valgrind -v", Some(0), "");
 
     // Act
-    let count = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let count = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(count, Err(Unable::NotWritten(work_path("loop.log"))));
 }
 
 #[test]
-fn count_runs_the_profile_under_callgrind_in_the_workspace() {
+fn count_runs_the_profile_s_copy_under_callgrind_with_two_variables_alone() {
     // Arrange
     let store = FakeFileStore::new();
     let runner = FakeCommandRunner::new(&store)
@@ -179,7 +187,7 @@ fn count_runs_the_profile_under_callgrind_in_the_workspace() {
         .writing("valgrind -v", &counted("loop", 4_000));
 
     // Act
-    let _ = ProfileCounter::new(&runner, &store).count(&paths(), EXECUTABLE, "loop");
+    let _ = ProfileCounter::new(&runner, &store).count(&paths(), "loop");
 
     // Assert
     assert_eq!(
@@ -195,14 +203,15 @@ fn count_runs_the_profile_under_callgrind_in_the_workspace() {
                 String::from("--compress-strings=no"),
                 String::from("--compress-pos=no"),
                 format!("--callgrind-out-file={}", work_path("loop.callgrind")),
-                String::from(EXECUTABLE),
+                String::from("./slug"),
             ],
-            directory: Some(String::from("/w")),
+            directory: Some(work_directory()),
             environment: vec![
                 (String::from("SLUG4RUST_PROFILE"), String::from("loop")),
-                (String::from("SLUG4RUST_REPORT"), work_path("loop.json")),
+                (String::from("SLUG4RUST_REPORT"), String::from("loop.json")),
             ],
             shows_errors: true,
+            clears_environment: true,
         }]
     );
 }
