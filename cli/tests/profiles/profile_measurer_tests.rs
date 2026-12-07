@@ -7,8 +7,8 @@ use crate::support::fake_file_store::FakeFileStore;
 use crate::support::sample::CPU_CLASS;
 use crate::support::sample::EXECUTABLE;
 use crate::support::sample::RUSTC;
+use crate::support::sample::STATIC_TRIPLE;
 use crate::support::sample::TOOLCHAIN;
-use crate::support::sample::TRIPLE;
 use crate::support::sample::VALGRIND;
 use crate::support::sample::budget;
 use crate::support::sample::build_messages;
@@ -107,7 +107,7 @@ fn measure_for_a_report_counts_each_profile_once_under_its_conditions() {
         measured,
         Ok(Measurement {
             target: MeasuringTarget {
-                triple: String::from(TRIPLE),
+                triple: String::from(STATIC_TRIPLE),
                 cpu_class: String::from(CPU_CLASS),
             },
             conditions: conditions(),

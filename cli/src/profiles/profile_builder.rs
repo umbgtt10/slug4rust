@@ -13,8 +13,8 @@ use crate::unable::Unable;
 
 const TARGET: &str = "slug";
 
-// Builds a project's profile target as the design has it -- released, not
-// stripped, with the project's own flags: the profile is the binary the
+// Builds a project's profile target as the design has it -- for the static
+// triple it is handed, released, not stripped, with the project's own flags: the profile is the binary the
 // project builds, and a project's `--cfg`s, its portable backends' among them,
 // stay in force -- into a target directory of its own, and finds the `slug`
 // executable in cargo's messages: cargo, not a guess, says where it is. Its
@@ -30,7 +30,12 @@ impl<'a> ProfileBuilder<'a> {
         Self { runner }
     }
 
-    pub fn build(&self, target: &ProfileTarget, paths: &WorkPaths) -> Result<String, Unable> {
+    pub fn build(
+        &self,
+        target: &ProfileTarget,
+        paths: &WorkPaths,
+        triple: &str,
+    ) -> Result<String, Unable> {
         let output = self.runner.run(&Invocation {
             program: String::from("cargo"),
             arguments: [
@@ -40,6 +45,8 @@ impl<'a> ProfileBuilder<'a> {
                 &target.package,
                 "--test",
                 TARGET,
+                "--target",
+                triple,
                 "--target-dir",
                 &paths.build(),
                 "--message-format=json-render-diagnostics",
@@ -57,7 +64,7 @@ impl<'a> ProfileBuilder<'a> {
         if output.code != Some(0) {
             return Err(Unable::Failed {
                 command: format!(
-                    "cargo build --release --package {} --test {TARGET}",
+                    "cargo build --release --package {} --test {TARGET} --target {triple}",
                     target.package
                 ),
                 code: output.code,

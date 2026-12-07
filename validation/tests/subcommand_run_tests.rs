@@ -202,19 +202,19 @@ fn in_fixture_check_with_a_budget_that_cannot_be_read_exits_2() {
 }
 
 // The stack a program starts on holds its environment, and where it starts
-// decides how a copy into it aligns: counted under any environment, `copied`
+// decides how a buffer on it aligns: counted under any environment, `aligned`
 // executes what it executes under none.
 #[test]
 fn in_fixture_padded_report_counts_what_an_unpadded_one_does() {
     // Arrange
     let unpadded =
-        SubcommandRun::in_fixture(&["report", "--profile", "copied", "--format", "json"]);
+        SubcommandRun::in_fixture(&["report", "--profile", "aligned", "--format", "json"]);
 
     // Act
     let padded: Vec<SubcommandRun> = [16, 48, 80]
         .map(|padding| {
             SubcommandRun::in_fixture_padded(
-                &["report", "--profile", "copied", "--format", "json"],
+                &["report", "--profile", "aligned", "--format", "json"],
                 padding,
             )
         })
@@ -222,7 +222,7 @@ fn in_fixture_padded_report_counts_what_an_unpadded_one_does() {
         .collect();
 
     // Assert
-    let copy = |run: &SubcommandRun| run.figure("copied", "scopes.copy.instructions");
+    let copy = |run: &SubcommandRun| run.figure("aligned", "scopes.align.instructions");
     assert!(copy(&unpadded).is_some(), "{}", unpadded.stderr());
     assert_eq!(
         padded.iter().map(copy).collect::<Vec<Option<u64>>>(),

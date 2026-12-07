@@ -2,16 +2,16 @@
   "slug4rust": "budget",
   "version": 1,
   "targets": {
-    "x86_64-unknown-linux-gnu": {
+    "x86_64-unknown-linux-musl": {
       "amd64-cx16-lzcnt-rdtscp-sse3-ssse3-avx-avx2-bmi-f16c-rdrand-rdseed-fma": {
-        "copied": {
+        "aligned": {
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 128856,
-            "scopes.(outside scopes).instructions": 783,
-            "scopes.copy.instructions": 128073,
-            "scopes.copy.own_instructions": 128073
+            "instructions": 1353,
+            "scopes.(outside scopes).instructions": 1148,
+            "scopes.align.instructions": 205,
+            "scopes.align.own_instructions": 205
           }
         },
         "empty": {
@@ -26,8 +26,8 @@
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 5810,
-            "scopes.(outside scopes).instructions": 783,
+            "instructions": 6170,
+            "scopes.(outside scopes).instructions": 1143,
             "scopes.work.instructions": 5027,
             "scopes.work.own_instructions": 5027
           }
@@ -36,20 +36,20 @@
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 8592,
-            "scopes.(outside scopes).instructions": 785,
+            "instructions": 8942,
+            "scopes.(outside scopes).instructions": 1145,
             "scopes.inner.instructions": 2527,
             "scopes.inner.own_instructions": 2527,
-            "scopes.outer.instructions": 7807,
-            "scopes.outer.own_instructions": 5280
+            "scopes.outer.instructions": 7797,
+            "scopes.outer.own_instructions": 5270
           }
         },
         "numbered": {
           "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "valgrind": "valgrind-3.26.0",
           "figures": {
-            "instructions": 4383,
-            "scopes.(outside scopes).instructions": 1299,
+            "instructions": 4862,
+            "scopes.(outside scopes).instructions": 1778,
             "scopes.node 1.instructions": 528,
             "scopes.node 1.own_instructions": 528,
             "scopes.node 2.instructions": 1028,

@@ -17,6 +17,7 @@ use crate::profiles::profile_builder::ProfileBuilder;
 use crate::profiles::profile_counter::ProfileCounter;
 use crate::profiles::profile_lister::ProfileLister;
 use crate::profiles::profile_target::ProfileTarget;
+use crate::profiles::static_triple::StaticTriple;
 use crate::profiles::toolchain_reader::ToolchainReader;
 use crate::profiles::valgrind_version::ValgrindVersion;
 use crate::profiles::work_paths::WorkPaths;
@@ -53,7 +54,8 @@ impl<'a> ProfileMeasurer<'a> {
                 path: failure.path,
                 reason: failure.reason,
             })?;
-        let executable = ProfileBuilder::new(self.runner).build(target, &paths)?;
+        let triple = StaticTriple::of(&toolchain.triple)?;
+        let executable = ProfileBuilder::new(self.runner).build(target, &paths, &triple)?;
         self.files
             .copy(&executable, &paths.executable())
             .map_err(|failure| Unable::NotCopied {
@@ -68,7 +70,7 @@ impl<'a> ProfileMeasurer<'a> {
             .map(|name| callgrind.count(&paths, name))
             .collect::<Result<Vec<CountedProfile>, Unable>>()?;
         let measuring = MeasuringTarget {
-            triple: toolchain.triple,
+            triple,
             cpu_class: counted
                 .first()
                 .map(|first| first.cpu_class.clone())

@@ -10,4 +10,5 @@ these say why each is the way it is.
 | [ADR-ScopesAreTrampolines](ADR-ScopesAreTrampolines.md) | a scope's body runs in a never-inlined trampoline, its slot read from the v0 symbol |
 | [ADR-BudgetKeyedByTripleAndCpuClass](ADR-BudgetKeyedByTripleAndCpuClass.md) | the budget's key, and a toolchain that moved |
 | [ADR-FirstRunRunsTwice](ADR-FirstRunRunsTwice.md) | a new profile is measured twice and must agree |
+| [ADR-ProfileTargetIsStaticMusl](ADR-ProfileTargetIsStaticMusl.md) | the profile target is built static, for the host's linux-musl twin, so no host's libc is counted |
 | [ADR-FromStingy4rust](ADR-FromStingy4rust.md) | the decisions taken as stingy4rust took them |

@@ -6,6 +6,7 @@ pub mod profile_builder_tests;
 pub mod profile_counter_tests;
 pub mod profile_lister_tests;
 pub mod profile_measurer_tests;
+pub mod static_triple_tests;
 pub mod target_finder_tests;
 pub mod toolchain_reader_tests;
 pub mod valgrind_version_tests;

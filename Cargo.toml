@@ -10,7 +10,7 @@ exclude = ["fixture"]
 
 # One version for every member: the published crates release together.
 [workspace.package]
-version = "0.1.2"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.91"
 license = "MIT"
@@ -22,7 +22,7 @@ authors = ["Umberto Gotti <umberto.gotti@umbertogotti.dev>"]
 [workspace.dependencies]
 # The published core, taken by path so host and the tools around it build
 # against this checkout; its version, because a published host names one.
-slug4rust-core = { path = "core", version = "0.1.2" }
+slug4rust-core = { path = "core", version = "0.2.0" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

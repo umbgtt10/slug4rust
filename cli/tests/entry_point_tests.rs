@@ -81,7 +81,7 @@ fn run_of_check_in_json_prints_one_document() {
     assert_eq!(outcome.exit_code, 0);
     assert!(
         outcome.stdout.starts_with(
-            r#"{"slug4rust":"check","version":1,"target":{"triple":"x86_64-unknown-linux-gnu","#
+            r#"{"slug4rust":"check","version":1,"target":{"triple":"x86_64-unknown-linux-musl","#
         ),
         "{}",
         outcome.stdout

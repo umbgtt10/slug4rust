@@ -13,6 +13,7 @@ pub enum Unable {
     NotAProfileTarget(String),
     NoValgrind(String),
     NoProfileExecutable(String),
+    NoStaticTarget(String),
     NoWorkDirectory {
         path: String,
         reason: String,
@@ -82,6 +83,10 @@ impl fmt::Display for Unable {
             Self::NoProfileExecutable(package) => write!(
                 formatter,
                 "cargo built no executable for the slug test target of package {package}"
+            ),
+            Self::NoStaticTarget(host) => write!(
+                formatter,
+                "the profiles are counted as a static musl build, and host {host} has no linux-musl twin to build one for"
             ),
             Self::NoWorkDirectory { path, reason } => write!(
                 formatter,

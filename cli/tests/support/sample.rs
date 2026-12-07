@@ -15,6 +15,7 @@ const PROFILE_TRAMPOLINE: &str =
 pub const RUSTC: &str = "rustc 1.99.1 (8c2f8ad91 2026-08-27)\nbinary: rustc\ncommit-hash: 8c2f8ad91\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\n";
 const SCOPE_TRAMPOLINE: &str =
     "_RINvMNtNtCs0_9slug4rust6scopes11trampolinesNtB3_11Trampolines16scope_trampolineKj0_EB7_";
+pub const STATIC_TRIPLE: &str = "x86_64-unknown-linux-musl";
 pub const TOOLCHAIN: &str = "rustc 1.99.1 (8c2f8ad91 2026-08-27)";
 pub const TRIPLE: &str = "x86_64-unknown-linux-gnu";
 pub const VALGRIND: &str = "valgrind-3.26.0";
@@ -23,7 +24,7 @@ pub const VALGRIND: &str = "valgrind-3.26.0";
 // scope `work` counted `work` instructions, outside it 1,000.
 pub fn budget(work: u64, toolchain: &str) -> String {
     format!(
-        r#"{{"slug4rust":"budget","version":1,"targets":{{"{TRIPLE}":{{"{CPU_CLASS}":{{"loop":{{"toolchain":"{toolchain}","valgrind":"{VALGRIND}","figures":{{"instructions":{},"scopes.(outside scopes).instructions":1000,"scopes.work.instructions":{work},"scopes.work.own_instructions":{work}}}}}}}}}}}}}"#,
+        r#"{{"slug4rust":"budget","version":1,"targets":{{"{STATIC_TRIPLE}":{{"{CPU_CLASS}":{{"loop":{{"toolchain":"{toolchain}","valgrind":"{VALGRIND}","figures":{{"instructions":{},"scopes.(outside scopes).instructions":1000,"scopes.work.instructions":{work},"scopes.work.own_instructions":{work}}}}}}}}}}}}}"#,
         1_000 + work
     )
 }

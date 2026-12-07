@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0] - 2026-12-07
+
+Every figure moves: the profile target is built static, for musl. Budgets are
+re-recorded -- they are now keyed by the musl triple. `slug4rust-core` and
+`slug4rust-host` change only their version; `slug4rust-board` is still not
+published, its name reserved at 0.0.1.
+
+### Changed
+
+- The profile target is built for the host's linux-musl twin --
+  `x86_64-unknown-linux-musl` on an x86-64 Linux host -- so it is static, and
+  the C library counted is the Rust toolchain's, never the host's. Under
+  glibc, 0.8% to 14% of a profile's instructions ran in the host's `malloc`,
+  `free` and `memcpy`, which differ from one glibc to the next and were never
+  recorded: another distribution's glibc read as a growth or a gain. The
+  budget is keyed by the musl triple. The toolchain needs the target
+  (`rustup target add x86_64-unknown-linux-musl`); a host with no linux-musl
+  twin is unable to measure, named. musl's allocator executes more than
+  glibc's, so figures rise.
+
 ## [0.1.2] - 2026-12-07
 
 A fix to the subcommand: the API, the figures, the budget file and the exit
@@ -87,6 +107,7 @@ recorded as one, from `cargo slug4rust`. Microcontrollers come later:
 - The names reserved: `cargo-slug4rust`, `slug4rust-core`, `slug4rust-host`
   and `slug4rust-board`.
 
+[0.2.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.2.0
 [0.1.2]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.2
 [0.1.1]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.1
 [0.1.0]: https://github.com/umbgtt10/slug4rust/releases/tag/v0.1.0

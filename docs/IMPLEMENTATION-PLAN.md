@@ -52,7 +52,7 @@ Callgrind's files) and `Clock`-free by design. `report` / `check` / `record`:
    (`TargetFinder`); the budget read, unless only a report is asked for.
 2. `valgrind --version` first (`ValgrindVersion`), then `rustc -vV` in the workspace (`ToolchainReader`): the triple
    and the version line.
-3. `cargo build --release --package P --test slug --target-dir <target>/slug4rust/build
+3. `cargo build --release --package P --test slug --target <musl triple> --target-dir <target>/slug4rust/build
    --message-format=json-render-diagnostics`, with the project's own flags and its symbols kept (`ProfileBuilder`): the
    `slug` executable's path from the compiler-artifact message.
 4. The executable run once natively (`ProfileLister`): the profiles' names from its scope maps, and a failed run found
