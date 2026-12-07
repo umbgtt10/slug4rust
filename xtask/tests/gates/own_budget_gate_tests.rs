@@ -33,8 +33,11 @@ fn label_off_linux_says_why_it_is_left_out() {
     );
 }
 
+// A CI runner presents the CPU class the budget was recorded under and runs
+// the same Valgrind: on 2026-12-07 GitHub's ubuntu-latest counted every one
+// of the fixture's figures as the owner's laptop recorded it.
 #[test]
-fn label_on_a_ci_runner_says_why_it_is_left_out() {
+fn label_on_a_ci_runner_names_the_own_budget_gate() {
     // Arrange
     let runner = FakeDirectoryRunner::new();
     let machine = FakeMachine::new("linux").with("CI", "true");
@@ -43,10 +46,7 @@ fn label_on_a_ci_runner_says_why_it_is_left_out() {
     let label = gate(&runner, &machine).label();
 
     // Assert
-    assert_eq!(
-        label,
-        "Own budget, left out: a CI runner's Valgrind and CPU class are not the budget's"
-    );
+    assert_eq!(label, "Own budget");
 }
 
 #[test]

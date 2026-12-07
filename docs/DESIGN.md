@@ -238,10 +238,12 @@ crap4rust, twin4rust, iceberg4rust, cargo-deny), TDD, one struct per file, mirro
 `alloc` only. A fixture workspace with a `slug` target of its own -- profiles whose instruction counts are known by
 construction (a loop of N additions; a scope inside a scope) -- is the validation's subject, run under Valgrind by a
 validation package stage 1 runs, and a budget for it is slug4rust's own gate, as stingy4rust keeps one -- last in stage
-2, and only where the budget can hold: on Linux, outside CI. Off Linux, Valgrind does not run; on a CI runner,
-Valgrind's version and the CPU class it presents are not the ones the budget was recorded under, and every figure
-would read as the toolchain moved. Elsewhere the gate is left out, its line in the stage saying why. A house machine of
-another CPU class gets an entry of its own in the budget, recorded there at the owner's word.
+2, on Linux, CI included. Off Linux, Valgrind does not run, and the gate is left out, its line in the stage saying why.
+On 2026-12-07 GitHub's ubuntu-latest presented the CPU class the budget was recorded under, ran the same Valgrind, and
+counted every one of the fixture's figures as the owner's laptop had: with the profile target static, a CI runner is a
+machine like any other. A machine of another CPU class gets an entry of its own in the budget, recorded there at the
+owner's word; a runner whose Valgrind moves reads `toolchain moved` until the budget is re-recorded, as a toolchain
+bump does.
 
 ## 10. The first consumer: IBFT
 
@@ -279,8 +281,8 @@ Instructions on the host are not the boards' cycles. Two paths, decided with the
 2. ~~The trampolines' names.~~ Settled by the spike of 2026-12-07 (section 5): v0 mangling carries the slot through
    Callgrind's `--demangle=no` output. The addresses' fallback is not needed.
 3. **Valgrind on the second laptop and in CI.** Callgrind must be installed wherever the gate runs; on Windows and macOS
-   (CI's other legs) it does not exist, and the gate there says so and measures nothing, as stingy4rust's gate is held
-   to one target in IBFT today.
+   (CI's other legs) it does not exist, and the gate there says so and measures nothing. On Linux CI it runs: a runner
+   reproduced the fixture's budget exactly on 2026-12-07. Whether another Valgrind version counts alike is still open.
 4. ~~The project's own `rustflags`.~~ Settled on 2026-12-07 (0.1.2): the profile build set `RUSTFLAGS` to
    `-C symbol-mangling-version=v0 -C force-frame-pointers=no`, which replaced whatever `rustflags` a project configures
    -- cargo merges no two sources -- and both flags were rustc's defaults already. The build now sets none; the
