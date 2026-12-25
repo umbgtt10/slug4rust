@@ -27,7 +27,7 @@ clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The house's gates, as a library: xtask takes every gate from here.
-serge4rust = "0.3.6"
+serge4rust = "0.3.7"
 tempfile = "3"
 
 # The gates ripe4rust runs over a planned change, as this repository runs them,
