@@ -73,6 +73,9 @@ dependency, `no_std`, `forbid(unsafe_code)`), stern4rust, cargo-shear, dry4rust 
 twin4rust, iceberg4rust, cargo-deny; the `justfile` (`stage1`: fmt, clippy `-D warnings`, the core checked for
 `thumbv7em-none-eabihf`, tests; `stage2`: `cargo xtask stage2`; `hooks`); `.githooks/commit-msg`; `stern4rust.toml`,
 `deny.toml`; CI on Linux, Windows and macOS, Valgrind installed on Linux. **Done when** both stages are green.
+Stage 2 has grown since with the family's gates: grout4rust and shuck4rust behind stern4rust (the house rules split in
+three), octopus4rust and mudball4rust behind cargo-shear, and xtask's own budget last (slice 4); `DESIGN.md`, section 9,
+holds today's order.
 
 ### Slice 1 -- scopes, runs and the scope map
 
