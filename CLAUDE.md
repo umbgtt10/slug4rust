@@ -68,6 +68,15 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
 | own budget | does this checkout's subcommand hold the fixture to `fixture/slug4rust-budget.json` |
 
+mudball4rust holds every import between a crate's files, and every dependency
+between the workspace's crates -- dev-dependencies included -- to one DAG that
+follows the folder tree, and ranks each crate and the workspace by NCCD against
+`mudball4rust-baseline.json`. The workspace reached zero offences when the gate
+arrived (2026-12-25), so the baseline holds only the figures; it was recorded,
+and the change merged into `main`, at the owner's word. Re-record it only to
+record figures lower, at the owner's word: `cargo mudball4rust
+--write-baseline`.
+
 Valgrind is needed for the validation and the own budget:
 `sudo apt install valgrind`. The validation is compiled on Linux alone, and the
 own budget runs on Linux, CI included; elsewhere it is left out, its line in
