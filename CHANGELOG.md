@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- Stage 2 runs grout4rust and shuck4rust right behind stern4rust, on
+  serge4rust 0.3.5: the design rules and the test rules, stern4rust's own
+  until it split into three tools at 0.28. Every member holds them, with no
+  baseline. CI installs both.
+
 ## [0.3.0] - 2026-12-07
 
 `Run` is `Clone`, its clones sharing its scopes; `Run::new` and
