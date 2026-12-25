@@ -15,6 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   serge4rust 0.3.5: the design rules and the test rules, stern4rust's own
   until it split into three tools at 0.28. Every member holds them, with no
   baseline. CI installs both.
+- `cargo-slug4rust`'s library moves seven of its modules, so that no file in a
+  subfolder imports a file of the folder above it and `formats/` and
+  `profiles/` no longer import each other; nothing else changes. `Unable`, the
+  error the `CommandRunner` port returns, sits beside the ports, and the ports
+  beside the system they stand for, since `src/` and `tests/` already hold the
+  five subfolders stern4rust allows a directory; `ScopeMapFile`, read only by
+  the profiles, sits among them. The paths change:
+  - `slug4rust_cli::unable` -> `slug4rust_cli::system::ports::unable`
+  - `slug4rust_cli::ports::command_output` -> `slug4rust_cli::system::ports::command_output`
+  - `slug4rust_cli::ports::command_runner` -> `slug4rust_cli::system::ports::command_runner`
+  - `slug4rust_cli::ports::file_store` -> `slug4rust_cli::system::ports::file_store`
+  - `slug4rust_cli::ports::invocation` -> `slug4rust_cli::system::ports::invocation`
+  - `slug4rust_cli::ports::store_failure` -> `slug4rust_cli::system::ports::store_failure`
+  - `slug4rust_cli::formats::scope_map_file` -> `slug4rust_cli::profiles::scope_map_file`
 
 ## [0.3.0] - 2026-12-07
 

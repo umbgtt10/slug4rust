@@ -5,11 +5,11 @@
 use serde_json::Value;
 use serde_json::from_str;
 
-use crate::ports::command_runner::CommandRunner;
-use crate::ports::invocation::Invocation;
 use crate::profiles::profile_target::ProfileTarget;
 use crate::profiles::work_paths::WorkPaths;
-use crate::unable::Unable;
+use crate::system::ports::command_runner::CommandRunner;
+use crate::system::ports::invocation::Invocation;
+use crate::system::ports::unable::Unable;
 
 const TARGET: &str = "slug";
 

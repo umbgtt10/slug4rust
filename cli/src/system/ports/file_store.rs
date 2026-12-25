@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::ports::store_failure::StoreFailure;
+use crate::system::ports::store_failure::StoreFailure;
 
 // Where the subcommand makes its work directory and copies the profile target
 // into it, reads what a run wrote and reads and writes budgets: the disk, or a

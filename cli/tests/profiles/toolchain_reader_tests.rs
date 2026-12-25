@@ -9,7 +9,7 @@ use crate::support::sample::TOOLCHAIN;
 use crate::support::sample::TRIPLE;
 use slug4rust_cli::profiles::toolchain::Toolchain;
 use slug4rust_cli::profiles::toolchain_reader::ToolchainReader;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 
 #[test]
 fn read_in_a_workspace_asks_its_rustc() {

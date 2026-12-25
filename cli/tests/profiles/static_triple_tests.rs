@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use slug4rust_cli::profiles::static_triple::StaticTriple;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 
 #[test]
 fn of_a_host_with_no_linux_musl_twin_is_unable_naming_it() {

@@ -2,10 +2,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use slug4rust_cli::ports::command_runner::CommandRunner;
-use slug4rust_cli::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::command_runner::CommandRunner;
+use slug4rust_cli::system::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::unable::Unable;
 use slug4rust_cli::system::system_command_runner::SystemCommandRunner;
-use slug4rust_cli::unable::Unable;
 use tempfile::TempDir;
 
 fn cargo(arguments: &[&str], directory: Option<String>) -> Invocation {

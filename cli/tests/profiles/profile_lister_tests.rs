@@ -7,11 +7,11 @@ use crate::support::fake_file_store::FakeFileStore;
 use crate::support::sample::EXECUTABLE;
 use crate::support::sample::maps;
 use crate::support::sample::work_path;
-use slug4rust_cli::ports::invocation::Invocation;
 use slug4rust_cli::profiles::profile_lister::ProfileLister;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::work_paths::WorkPaths;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::unable::Unable;
 
 fn paths() -> WorkPaths {
     WorkPaths::new(&ProfileTarget {

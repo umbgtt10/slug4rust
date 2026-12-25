@@ -24,7 +24,7 @@ use slug4rust_cli::formats::budget_file::BudgetFile;
 use slug4rust_cli::profiles::measurement::Measurement;
 use slug4rust_cli::profiles::profile_measurer::ProfileMeasurer;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 use std::path::Path;
 
 fn calls_of(runner: &FakeCommandRunner<'_>, program: &str) -> usize {

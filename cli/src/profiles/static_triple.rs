@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::unable::Unable;
+use crate::system::ports::unable::Unable;
 
 const GNU: &str = "-linux-gnu";
 const MUSL: &str = "-linux-musl";

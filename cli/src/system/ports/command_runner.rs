@@ -2,9 +2,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::ports::command_output::CommandOutput;
-use crate::ports::invocation::Invocation;
-use crate::unable::Unable;
+use crate::system::ports::command_output::CommandOutput;
+use crate::system::ports::invocation::Invocation;
+use crate::system::ports::unable::Unable;
 
 // Where the subcommand runs cargo, rustc, Valgrind and the profile target: the
 // system, or a test's fake.

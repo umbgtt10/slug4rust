@@ -5,7 +5,6 @@
 pub mod budget_file;
 pub mod check_json;
 pub mod report_json;
-pub mod scope_map_file;
 pub mod table;
 pub mod target_record;
 pub mod verdict_name;

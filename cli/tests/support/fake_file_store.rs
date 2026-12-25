@@ -2,8 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use slug4rust_cli::ports::file_store::FileStore;
-use slug4rust_cli::ports::store_failure::StoreFailure;
+use slug4rust_cli::system::ports::file_store::FileStore;
+use slug4rust_cli::system::ports::store_failure::StoreFailure;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 

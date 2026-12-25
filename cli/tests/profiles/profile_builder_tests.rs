@@ -6,11 +6,11 @@ use crate::support::fake_command_runner::FakeCommandRunner;
 use crate::support::fake_file_store::FakeFileStore;
 use crate::support::sample::EXECUTABLE;
 use crate::support::sample::build_messages;
-use slug4rust_cli::ports::invocation::Invocation;
 use slug4rust_cli::profiles::profile_builder::ProfileBuilder;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::work_paths::WorkPaths;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::unable::Unable;
 
 const MUSL: &str = "x86_64-unknown-linux-musl";
 
