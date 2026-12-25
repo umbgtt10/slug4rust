@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `slug4rust_cli::ports::invocation` -> `slug4rust_cli::system::ports::invocation`
   - `slug4rust_cli::ports::store_failure` -> `slug4rust_cli::system::ports::store_failure`
   - `slug4rust_cli::formats::scope_map_file` -> `slug4rust_cli::profiles::scope_map_file`
+- Stage 2 runs cargo-mudball4rust right behind cargo-shear, on serge4rust
+  0.3.6: every import between a crate's files, and every dependency between
+  the workspace's crates, follows the folder tree as one DAG, and no crate's
+  figure rises above `mudball4rust-baseline.json`, which holds no offence.
+  CI installs the tool.
 
 ## [0.3.0] - 2026-12-07
 
