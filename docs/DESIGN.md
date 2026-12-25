@@ -238,8 +238,9 @@ differs from the record's: every figure is reported, none judged, exit 1 so the 
 ## 9. How the tool holds itself
 
 The house's: stage 1 (fmt, clippy pedantic + nursery with `-D warnings`, tests, the core checked for
-`thumbv7em-none-eabihf`) and stage 2 through serge4rust (technology-free core, stern4rust, cargo-shear, dry4rust,
-crap4rust, twin4rust, iceberg4rust, cargo-deny), TDD, one struct per file, mirrored tests. The core is technology-free:
+`thumbv7em-none-eabihf`) and stage 2 through serge4rust (technology-free core, stern4rust, grout4rust, shuck4rust,
+cargo-shear, octopus4rust, mudball4rust, dry4rust, crap4rust, twin4rust, iceberg4rust, cargo-deny, then xtask's own
+budget), TDD, one struct per file, mirrored tests. The core is technology-free:
 `alloc` only. A fixture workspace with a `slug` target of its own -- profiles whose instruction counts are known by
 construction (a loop of N additions; a scope inside a scope) -- is the validation's subject, run under Valgrind by a
 validation package stage 1 runs, and a budget for it is slug4rust's own gate, as stingy4rust keeps one -- last in stage
