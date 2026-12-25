@@ -60,6 +60,7 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 | `cargo grout4rust` | do the house design rules hold |
 | `cargo shuck4rust` | do the house test rules hold |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
+| `cargo octopus4rust` | does any struct write two of its collaborators on one path in too many methods, or tangle them beyond a threshold or `octopus4rust-baseline.json` |
 | `cargo mudball4rust` | does every dependency, between files and between crates, follow the folder tree as one DAG, and has no crate grown more entangled than `mudball4rust-baseline.json` |
 | `cargo dry4rust` | did this change add duplicated code (floor 25, zero ceilings against `dry4rust-baseline.json`) |
 | `cargo crap4rust` | is any function complex and untested |
@@ -67,6 +68,13 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 | `cargo iceberg4rust` | is any file's private implementation risk too high |
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
 | own budget | does this checkout's subcommand hold the fixture to `fixture/slug4rust-budget.json` |
+
+octopus4rust measures every struct that holds injected collaborators, and
+runs before mudball4rust, for stern4rust's reason: its corrections move methods
+off a struct and create files, which the folder rule then measures. No struct
+reached a threshold when the gate arrived (2026-12-25), so there is no
+baseline file; the gate was adopted, and merged into `main`, at the owner's
+word.
 
 mudball4rust holds every import between a crate's files, and every dependency
 between the workspace's crates -- dev-dependencies included -- to one DAG that
