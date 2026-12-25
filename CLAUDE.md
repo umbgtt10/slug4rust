@@ -57,7 +57,10 @@ Stage 2 is `cargo xtask stage2`, its gates from serge4rust, in this order:
 |---|---|
 | technology-free core | does `core` name no dependency, carry `#![no_std]` and `#![forbid(unsafe_code)]`, reach no `std` |
 | `cargo stern4rust` | do the house coding rules hold |
+| `cargo grout4rust` | do the house design rules hold |
+| `cargo shuck4rust` | do the house test rules hold |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
+| `cargo mudball4rust` | does every dependency, between files and between crates, follow the folder tree as one DAG, and has no crate grown more entangled than `mudball4rust-baseline.json` |
 | `cargo dry4rust` | did this change add duplicated code (floor 25, zero ceilings against `dry4rust-baseline.json`) |
 | `cargo crap4rust` | is any function complex and untested |
 | `cargo twin4rust` | does every source file have a mirrored test file |

@@ -2,8 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use slug4rust_cli::ports::file_store::FileStore;
 use slug4rust_cli::system::disk_file_store::DiskFileStore;
+use slug4rust_cli::system::ports::file_store::FileStore;
 use std::fs::read_to_string;
 use std::fs::write;
 use std::path::Path;

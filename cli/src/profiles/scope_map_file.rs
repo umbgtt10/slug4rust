@@ -7,7 +7,7 @@ use serde_json::from_str;
 use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::report::scope_map::ScopeMap;
 
-use crate::unable::Unable;
+use crate::system::ports::unable::Unable;
 
 const VERSION: u64 = 1;
 

@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::fake_file_store::FakeFileStore;
-use slug4rust_cli::ports::command_output::CommandOutput;
-use slug4rust_cli::ports::command_runner::CommandRunner;
-use slug4rust_cli::ports::invocation::Invocation;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::command_output::CommandOutput;
+use slug4rust_cli::system::ports::command_runner::CommandRunner;
+use slug4rust_cli::system::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::unable::Unable;
 use std::cell::RefCell;
 
 // Answers each command -- keyed by its program and first argument -- as it was

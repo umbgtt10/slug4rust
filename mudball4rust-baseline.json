@@ -1,0 +1,34 @@
+{
+  "figures": [
+    {
+      "nccd": 2.2142368337698457,
+      "scope": "slug4rust-core"
+    },
+    {
+      "nccd": 3.082380119635247,
+      "scope": "cargo-slug4rust"
+    },
+    {
+      "nccd": 1.4971261698053404,
+      "scope": "slug4rust-host"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "slug4rust-board"
+    },
+    {
+      "nccd": 4.99111354413089,
+      "scope": "validation"
+    },
+    {
+      "nccd": 1.6847984610627051,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 16.867181028060646,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [],
+  "version": 1
+}

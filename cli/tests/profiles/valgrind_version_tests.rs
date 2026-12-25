@@ -5,7 +5,7 @@
 use crate::support::fake_command_runner::FakeCommandRunner;
 use crate::support::fake_file_store::FakeFileStore;
 use slug4rust_cli::profiles::valgrind_version::ValgrindVersion;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 
 #[test]
 fn read_of_an_installed_valgrind_is_its_version() {

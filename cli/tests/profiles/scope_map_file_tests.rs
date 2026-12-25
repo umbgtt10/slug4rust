@@ -5,8 +5,8 @@
 use slug4rust::report::mapped_scope::MappedScope;
 use slug4rust::report::scope_map::ScopeMap;
 use slug4rust::report::scope_map_json::ScopeMapJson;
-use slug4rust_cli::formats::scope_map_file::ScopeMapFile;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::profiles::scope_map_file::ScopeMapFile;
+use slug4rust_cli::system::ports::unable::Unable;
 
 fn nested() -> ScopeMap {
     ScopeMap {

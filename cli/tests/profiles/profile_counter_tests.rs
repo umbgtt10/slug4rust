@@ -8,12 +8,12 @@ use crate::support::sample::CPU_CLASS;
 use crate::support::sample::counted;
 use crate::support::sample::work_path;
 use slug4rust::figures::figure::Figure;
-use slug4rust_cli::ports::invocation::Invocation;
 use slug4rust_cli::profiles::counted_profile::CountedProfile;
 use slug4rust_cli::profiles::profile_counter::ProfileCounter;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::work_paths::WorkPaths;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::invocation::Invocation;
+use slug4rust_cli::system::ports::unable::Unable;
 use std::path::Path;
 
 fn figure(path: &str, value: u64) -> Figure {

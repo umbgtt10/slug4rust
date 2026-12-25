@@ -9,10 +9,10 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::process::Stdio;
 
-use crate::ports::command_output::CommandOutput;
-use crate::ports::command_runner::CommandRunner;
-use crate::ports::invocation::Invocation;
-use crate::unable::Unable;
+use crate::system::ports::command_output::CommandOutput;
+use crate::system::ports::command_runner::CommandRunner;
+use crate::system::ports::invocation::Invocation;
+use crate::system::ports::unable::Unable;
 
 // Runs a program on this machine and hands back what it wrote to standard
 // output. One that shows its errors writes its standard error to the

@@ -2,13 +2,13 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::formats::scope_map_file::ScopeMapFile;
-use crate::ports::command_runner::CommandRunner;
-use crate::ports::file_store::FileStore;
-use crate::ports::invocation::Invocation;
-use crate::ports::store_failure::StoreFailure;
+use crate::profiles::scope_map_file::ScopeMapFile;
 use crate::profiles::work_paths::WorkPaths;
-use crate::unable::Unable;
+use crate::system::ports::command_runner::CommandRunner;
+use crate::system::ports::file_store::FileStore;
+use crate::system::ports::invocation::Invocation;
+use crate::system::ports::store_failure::StoreFailure;
+use crate::system::ports::unable::Unable;
 
 const PROFILE: &str = "SLUG4RUST_PROFILE";
 const REPORT: &str = "SLUG4RUST_REPORT";

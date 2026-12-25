@@ -6,14 +6,14 @@ use slug4rust::callgrind::callgrind_costs::CallgrindCosts;
 use slug4rust::callgrind::figure_join::FigureJoin;
 use slug4rust::figures::figure::Figure;
 
-use crate::formats::scope_map_file::ScopeMapFile;
-use crate::ports::command_runner::CommandRunner;
-use crate::ports::file_store::FileStore;
-use crate::ports::invocation::Invocation;
-use crate::ports::store_failure::StoreFailure;
 use crate::profiles::counted_profile::CountedProfile;
+use crate::profiles::scope_map_file::ScopeMapFile;
 use crate::profiles::work_paths::WorkPaths;
-use crate::unable::Unable;
+use crate::system::ports::command_runner::CommandRunner;
+use crate::system::ports::file_store::FileStore;
+use crate::system::ports::invocation::Invocation;
+use crate::system::ports::store_failure::StoreFailure;
+use crate::system::ports::unable::Unable;
 
 const EXECUTABLE: &str = "./slug";
 const HWCAPS: &str = "Arch and hwcaps: ";

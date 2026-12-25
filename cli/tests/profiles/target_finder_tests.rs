@@ -7,7 +7,7 @@ use crate::support::fake_file_store::FakeFileStore;
 use crate::support::sample::metadata;
 use slug4rust_cli::profiles::profile_target::ProfileTarget;
 use slug4rust_cli::profiles::target_finder::TargetFinder;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 
 fn measured() -> ProfileTarget {
     ProfileTarget {

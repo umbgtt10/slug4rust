@@ -5,7 +5,7 @@
 use slug4rust::budget::conditions::Conditions;
 use slug4rust::budget::measuring_target::MeasuringTarget;
 use slug4rust_cli::formats::budget_file::BudgetFile;
-use slug4rust_cli::unable::Unable;
+use slug4rust_cli::system::ports::unable::Unable;
 
 const BUDGET: &str = "slug4rust-budget.json";
 const UNSORTED: &str = r#"{

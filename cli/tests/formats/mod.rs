@@ -5,6 +5,5 @@
 pub mod budget_file_tests;
 pub mod check_json_tests;
 pub mod report_json_tests;
-pub mod scope_map_file_tests;
 pub mod table_tests;
 pub mod verdict_name_tests;
